@@ -1,0 +1,2 @@
+# SlayerPointsObserver
+Projeto de diagnóstico 
