@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SlayerPoints.Core</AssemblyName>
+    <RootNamespace>SlayerPoints.Core</RootNamespace>
+  </PropertyGroup>
+</Project>
