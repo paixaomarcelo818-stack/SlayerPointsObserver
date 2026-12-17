@@ -25,11 +25,14 @@ class OverlayService : Service() {
     private var bubble: Button? = null
     private var expanded = false
 
-    private val background = Color.rgb(10, 14, 25)
-    private val surface = Color.rgb(20, 28, 45)
-    private val accent = Color.rgb(0, 220, 190)
+    private val bg = Color.rgb(8, 12, 22)
+    private val card = Color.rgb(17, 25, 40)
+    private val card2 = Color.rgb(23, 34, 52)
+    private val accent = Color.rgb(0, 225, 190)
+    private val blue = Color.rgb(92, 155, 255)
     private val muted = Color.rgb(145, 160, 183)
-    private val white = Color.rgb(238, 245, 255)
+    private val white = Color.rgb(239, 245, 255)
+    private val warning = Color.rgb(255, 190, 90)
 
     override fun onCreate() {
         super.onCreate()
@@ -40,17 +43,16 @@ class OverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun rounded(color: Int, radius: Int = 18, stroke: Int = 0): GradientDrawable =
+    private fun shape(color: Int, radius: Int = 16, border: Int = 0) =
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = dp(radius).toFloat()
-            if (stroke != 0) setStroke(dp(1), stroke)
+            if (border != 0) setStroke(dp(1), border)
         }
 
-    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value
             textSize = size
@@ -58,33 +60,38 @@ class OverlayService : Service() {
             if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
         }
 
-    private fun section(title: String): TextView =
-        label(title.uppercase(), 11f, accent, true).apply {
-            letterSpacing = 0.12f
+    private fun section(title: String, subtitle: String? = null): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(0, dp(18), 0, dp(9))
+            addView(text(title.uppercase(), 11f, accent, true).apply { letterSpacing = .12f })
+            if (subtitle != null) addView(text(subtitle, 10f, muted).apply { setPadding(0, dp(3), 0, 0) })
         }
+
+    private fun cardLayout(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(13), dp(14), dp(13))
+        background = shape(card, 17)
+    }
+
+    private fun addGap(parent: LinearLayout, height: Int = 8) {
+        parent.addView(View(this), LinearLayout.LayoutParams(1, dp(height)))
+    }
 
     private fun showBubble() {
         val button = Button(this).apply {
             text = "N"
-            textSize = 18f
+            textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(background)
-            background = rounded(accent, 24)
-            minWidth = dp(54)
-            minHeight = dp(54)
+            setTextColor(bg)
+            background = shape(accent, 22)
+            minWidth = dp(54); minHeight = dp(54)
             setOnClickListener { if (expanded) hidePanel() else showPanel() }
         }
         val params = WindowManager.LayoutParams(
-            dp(56), dp(56),
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.END
-            x = dp(18)
-            y = dp(170)
-        }
+            dp(56), dp(56), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.TOP or Gravity.END; x = dp(18); y = dp(170) }
         bubble = button
         windowManager.addView(button, params)
     }
@@ -92,143 +99,121 @@ class OverlayService : Service() {
     private fun showPanel() {
         if (panel != null) return
         expanded = true
-
-        val content = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(16))
-            background = rounded(background, 24, Color.rgb(42, 62, 86))
+            setPadding(dp(17), dp(17), dp(17), dp(16))
+            background = shape(bg, 25, Color.rgb(43, 65, 91))
         }
 
-        val brandRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val logo = TextView(this).apply {
+            text = "N"; textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(bg); gravity = Gravity.CENTER; background = shape(accent, 14)
         }
-        val brandMark = TextView(this).apply {
-            text = "N"
-            textSize = 22f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(background)
-            gravity = Gravity.CENTER
-            background = rounded(accent, 14)
-            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        header.addView(logo, LinearLayout.LayoutParams(dp(45), dp(45)))
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(11), 0, 0, 0)
+            addView(text("NEXUS", 20f, white, true))
+            addView(text("SLAYER OBSERVER  •  v1.0", 9f, muted, true))
         }
-        val brandText = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(11), 0, 0, 0)
-            addView(label("NEXUS", 20f, white, true))
-            addView(label("SLAYER CONTROL CENTER", 9f, muted, true))
-        }
-        brandRow.addView(brandMark)
-        brandRow.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        val closeTop = TextView(this).apply {
-            text = "✕"
-            textSize = 18f
-            setTextColor(muted)
-            gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(4), dp(8))
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(text("✕", 18f, muted, true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(12), dp(8), dp(4), dp(8))
             setOnClickListener { hidePanel() }
-        }
-        brandRow.addView(closeTop)
-        content.addView(brandRow)
+        })
+        root.addView(header)
 
-        val status = LinearLayout(this).apply {
+        val hero = cardLayout().apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = rounded(surface, 14)
+            background = shape(card2, 16, Color.rgb(37, 65, 83))
+            addView(text("●", 15f, accent, true))
+            val info = LinearLayout(this@OverlayService).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(9), 0, 0, 0)
+                addView(text("PAINEL EM EXECUÇÃO", 11f, white, true))
+                addView(text("Interface local • modo observador", 10f, muted))
+            }
+            addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text("DEMO", 9f, accent, true))
         }
-        val statusDot = label("●", 12f, accent, true)
-        status.addView(statusDot)
-        status.addView(label("  PAINEL ATIVO", 11f, white, true))
-        val demoTag = label("MODO DEMO", 9f, accent, true).apply { gravity = Gravity.END }
-        status.addView(demoTag, LinearLayout.LayoutParams(0, -2, 1f))
-        val statusParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) }
-        content.addView(status, statusParams)
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(15) })
 
-        content.addView(section("Multiplicadores • interface demonstrativa"))
-        val multiplierGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val values = listOf("2X", "5X", "80X", "100X", "200X")
-        values.chunked(2).forEach { pair ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { value ->
-                var enabled = false
-                val toggle = Button(this).apply {
-                    text = "$value  •  OFF"
-                    textSize = 11f
-                    isAllCaps = false
-                    setTextColor(white)
-                    background = rounded(surface, 13, Color.rgb(48, 68, 91))
-                    setPadding(dp(4), dp(8), dp(4), dp(8))
+        root.addView(section("Atalhos demonstrativos", "Controles visuais locais — não modificam o jogo."))
+        val toggles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        listOf("2X", "5X", "80X", "100X", "200X", "ALERTA").chunked(2).forEach { pair ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { name ->
+                var active = false
+                val control = Button(this).apply {
+                    text = "$name  ·  OFF"; textSize = 10f; isAllCaps = false
+                    setTextColor(white); background = shape(card2, 13, Color.rgb(45, 65, 88))
                     setOnClickListener {
-                        enabled = !enabled
-                        text = "$value  •  " + if (enabled) "DEMO ON" else "OFF"
-                        setTextColor(if (enabled) accent else white)
+                        active = !active
+                        text = "$name  ·  " + if (active) "DEMO ON" else "OFF"
+                        setTextColor(if (active) accent else white)
                     }
                 }
-                val lp = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    if (row.childCount > 0) leftMargin = dp(8)
-                }
-                row.addView(toggle, lp)
+                line.addView(control, LinearLayout.LayoutParams(0, dp(45), 1f).apply {
+                    if (line.childCount > 0) leftMargin = dp(8)
+                })
             }
-            if (pair.size == 1) row.addView(TextView(this), LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) })
-            val rowLp = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
-            multiplierGrid.addView(row, rowLp)
+            if (pair.size == 1) line.addView(View(this), LinearLayout.LayoutParams(0, dp(45), 1f).apply { leftMargin = dp(8) })
+            toggles.addView(line, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
         }
-        content.addView(multiplierGrid)
+        root.addView(toggles)
 
-        content.addView(section("Central de monitoramento"))
-        val monitorCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(12))
-            background = rounded(surface, 15)
+        root.addView(section("Monitoramento", "Estado do próprio aplicativo"))
+        val monitor = cardLayout()
+        listOf(
+            Triple("Serviço flutuante", "Ativo nesta sessão", accent),
+            Triple("Coleta de dados do jogo", "Não realizada", muted),
+            Triple("Conexão com servidores do jogo", "Não utilizada", muted)
+        ).forEach { item ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            line.addView(text("●", 11f, item.third, true))
+            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+            line.addView(text(item.second, 9f, item.third))
+            monitor.addView(line)
+            addGap(monitor, 10)
         }
-        monitorCard.addView(label("●  Serviço do painel funcionando", 12f, accent, true))
-        val monitorNote = label("Alertas técnicos locais • sem acesso a dados privados ou internos do jogo.", 10f, muted)
-        monitorNote.setPadding(0, dp(6), 0, 0)
-        monitorCard.addView(monitorNote)
-        content.addView(monitorCard)
+        root.addView(monitor)
 
-        val disclaimer = label("Os botões de multiplicador são apenas visuais e não alteram pontos nem dados do jogo.", 10f, muted)
-        disclaimer.setPadding(dp(2), dp(14), dp(2), dp(8))
-        content.addView(disclaimer)
+        root.addView(section("Central de alertas"))
+        val alerts = cardLayout()
+        alerts.addView(text("Tudo certo por enquanto", 12f, white, true))
+        alerts.addView(text("Avisos técnicos locais podem informar falhas do painel ou necessidade de reabrir o serviço. Não detecta ações de administradores nem monitoramento interno do jogo.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        root.addView(alerts)
 
-        val closeButton = Button(this).apply {
-            text = "FECHAR PAINEL"
-            textSize = 11f
-            isAllCaps = false
-            setTextColor(background)
-            background = rounded(accent, 13)
+        root.addView(section("Informações"))
+        val about = cardLayout()
+        about.addView(text("NEXUS • Slayer Points Observer", 11f, white, true))
+        about.addView(text("Ferramenta independente de observação da interface. Os controles de multiplicador são apenas ilustrativos; não alteram pontos, memória, arquivos ou partidas.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        root.addView(about)
+
+        val close = Button(this).apply {
+            text = "FECHAR PAINEL"; textSize = 11f; isAllCaps = false
+            setTextColor(bg); background = shape(accent, 14)
             setOnClickListener { hidePanel() }
         }
-        content.addView(closeButton, LinearLayout.LayoutParams(-1, dp(46)))
+        root.addView(close, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(15) })
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(content)
-            background = rounded(background, 24)
-        }
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(root); background = shape(bg, 25) }
         val params = WindowManager.LayoutParams(
-            dp(330), dp(570),
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            dp(340), dp(590), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.CENTER }
-        panel = content
         try {
             windowManager.addView(scroll, params)
             panel = scroll
         } catch (_: Exception) {
-            panel = null
-            expanded = false
+            panel = null; expanded = false
         }
     }
 
     private fun hidePanel() {
-        panel?.let {
-            try { windowManager.removeView(it) } catch (_: Exception) { }
-        }
-        panel = null
-        expanded = false
+        panel?.let { try { windowManager.removeView(it) } catch (_: Exception) { } }
+        panel = null; expanded = false
     }
 
     override fun onDestroy() {
@@ -247,18 +232,12 @@ class OverlayService : Service() {
 
     private fun buildNotification(): Notification =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, "spo_overlay")
-                .setContentTitle("NEXUS • Slayer Observer")
-                .setContentText("Painel flutuante em execução")
-                .setSmallIcon(android.R.drawable.ic_menu_view)
-                .build()
+            Notification.Builder(this, "spo_overlay").setContentTitle("NEXUS • Slayer Observer")
+                .setContentText("Painel flutuante em execução").setSmallIcon(android.R.drawable.ic_menu_view).build()
         } else {
             @Suppress("DEPRECATION")
-            Notification.Builder(this)
-                .setContentTitle("NEXUS • Slayer Observer")
-                .setContentText("Painel flutuante em execução")
-                .setSmallIcon(android.R.drawable.ic_menu_view)
-                .build()
+            Notification.Builder(this).setContentTitle("NEXUS • Slayer Observer")
+                .setContentText("Painel flutuante em execução").setSmallIcon(android.R.drawable.ic_menu_view).build()
         }
 
     override fun onBind(intent: Intent?): IBinder? = null
