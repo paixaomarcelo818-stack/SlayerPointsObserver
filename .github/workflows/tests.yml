@@ -1,24 +1,33 @@
-name: Testes do projeto
+
+name: Android Build
 
 on:
   push:
+    branches:
+      - '**'
+  pull_request:
   workflow_dispatch:
 
 jobs:
-  testes:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Instalar .NET 8
-        uses: actions/setup-dotnet@v4
+      - name: Configurar Java
+        uses: actions/setup-java@v4
         with:
-          dotnet-version: 8.0.x
+          distribution: temurin
+          java-version: '17'
 
-      - name: Compilar Core
-        run: dotnet build src/Core/Core.csproj
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Executar testes
-        run: dotnet run --project tests/Core.Tests/Core.Tests.csproj
+      - name: Dar permissão ao Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar Android
+        run: ./gradlew assembleDebug
+        
