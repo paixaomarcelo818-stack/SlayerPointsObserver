@@ -2,7 +2,7 @@
 
 Este módulo cria um aplicativo Android separado com uma bolha flutuante e um painel de demonstração.
 
-## Estado atual
+## Interface NEXUS\n\nO painel flutuante usa o tema NEXUS: visual escuro, detalhes em verde-água, status do serviço, controles demonstrativos e área de monitoramento técnico. O nome NEXUS identifica a interface do Slayer Points Observer.\n\n## Estado atual
 
 - Aplicativo independente do Idle Slayer.
 - Solicita a permissão Android de exibição sobre outros apps.
