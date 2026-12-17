@@ -5,12 +5,15 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -18,12 +21,15 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.util.concurrent.Executors
 
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var panel: View? = null
     private var bubble: Button? = null
     private var expanded = false
+    private val updateExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private val bg = Color.rgb(8, 12, 22)
     private val card = Color.rgb(17, 25, 40)
@@ -197,6 +203,59 @@ class OverlayService : Service() {
         compatibility.addView(text("O NEXUS não se conecta ao jogo nem confirma versões instaladas. A checagem automática existente consulta apenas releases oficiais do próprio aplicativo; o Android mantém a confirmação da instalação.", 10f, muted))
         root.addView(compatibility)
 
+        root.addView(section("Atualização do NEXUS", "Consulta manual da última versão estável no GitHub"))
+        val updateCard = cardLayout()
+        val updateStatus = text("Aguardando verificação. Esta função consulta somente atualizações do NEXUS.", 10f, muted)
+        updateCard.addView(updateStatus)
+        val updateButton = Button(this).apply {
+            text = "VERIFICAR VERSÃO AGORA"
+            textSize = 10f
+            isAllCaps = false
+            setTextColor(bg)
+            background = shape(accent, 12)
+        }
+        updateButton.setOnClickListener {
+            updateButton.isEnabled = false
+            updateButton.text = "VERIFICANDO..."
+            updateStatus.text = "Consultando a release estável oficial..."
+            updateExecutor.execute {
+                try {
+                    val release = UpdateChecker.fetchLatest()
+                    val installed = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.0"
+                    val newer = UpdateChecker.isNewer(release.tag, installed)
+                    mainHandler.post {
+                        updateStatus.text = if (newer) {
+                            "Nova versão " + release.tag + " disponível. Instalado: " + installed + ". Abra a página oficial para conferir as notas."
+                        } else {
+                            "NEXUS instalado: " + installed + ". Última release estável: " + release.tag + ". Nenhuma versão mais recente identificada."
+                        }
+                        updateButton.text = if (newer) "ABRIR RELEASE OFICIAL" else "VERIFICAR NOVAMENTE"
+                        updateButton.isEnabled = true
+                        updateButton.setOnClickListener {
+                            if (newer) {
+                                try {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.pageUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (_: Exception) {
+                                    updateStatus.text = "Não foi possível abrir o navegador neste dispositivo."
+                                }
+                            } else {
+                                updateStatus.text = "Toque em verificar para consultar novamente."
+                            }
+                        }
+                    }
+                } catch (error: Exception) {
+                    mainHandler.post {
+                        updateStatus.text = "Não foi possível verificar. Confira a internet e tente novamente."
+                        updateButton.text = "TENTAR NOVAMENTE"
+                        updateButton.isEnabled = true
+                    }
+                }
+            }
+        }
+        updateCard.addView(updateButton, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(10) })
+        updateCard.addView(text("A instalação não é automática. O Android e o usuário mantêm o controle da instalação.", 9f, muted).apply { setPadding(0, dp(7), 0, 0) })
+        root.addView(updateCard)
+
         root.addView(section("Central de alertas"))
         val alerts = cardLayout()
         alerts.addView(text("Tudo certo por enquanto", 12f, white, true))
@@ -237,6 +296,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         hidePanel()
+        updateExecutor.shutdownNow()
         bubble?.let { try { windowManager.removeView(it) } catch (_: Exception) { } }
         bubble = null
         super.onDestroy()
