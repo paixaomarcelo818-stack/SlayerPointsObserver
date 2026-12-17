@@ -25,6 +25,7 @@ Este módulo cria um aplicativo Android independente com uma bolha flutuante e o
 - A compatibilidade da versão do jogo aparece como não verificada, pois o app não consulta nem inspeciona o jogo.
 - Automação de jogo permanece desativada.
 - O status de atualização refere-se somente ao próprio NEXUS: consulta releases estáveis ao abrir a tela principal.
+- O painel flutuante também oferece uma verificação manual da release estável do NEXUS e pode abrir a página oficial quando encontra uma versão mais nova.
 - A instalação de uma nova versão continua dependendo da confirmação do usuário e do Android.
 
 ## Atualizações do aplicativo
