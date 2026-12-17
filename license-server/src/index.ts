@@ -74,7 +74,7 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/admin/licenses") {
-      if (request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({ error: "unauthorized" }, 401);
+      if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({ error: "unauthorized" }, 401);
       const body = await readBody(request);
       const maxDevices = Number(body?.maxDevices ?? 1);
       const expiresAt = body?.expiresAt === null || body?.expiresAt === undefined ? null : Number(body.expiresAt);
@@ -90,7 +90,7 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/admin/revoke") {
-      if (request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({ error: "unauthorized" }, 401);
+      if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({ error: "unauthorized" }, 401);
       const body = await readBody(request);
       const key = typeof body?.key === "string" ? body.key.trim().toUpperCase() : "";
       if (!key) return json({ error: "invalid_request" }, 400);
