@@ -18,6 +18,7 @@ import android.widget.TextView
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var panel: LinearLayout? = null
+    private var bubble: Button? = null
     private var expanded = false
 
     override fun onCreate() {
@@ -32,7 +33,7 @@ class OverlayService : Service() {
         START_NOT_STICKY
 
     private fun showBubble() {
-        val bubble = Button(this).apply {
+        val button = Button(this).apply {
             text = "SPO"
             textSize = 14f
             setTextColor(Color.WHITE)
@@ -50,8 +51,8 @@ class OverlayService : Service() {
             x = 24
             y = 180
         }
-        windowManager.addView(bubble, params)
-        bubble.tag = "floating_bubble"
+        bubble = button
+        windowManager.addView(button, params)
     }
 
     private fun showPanel() {
@@ -115,10 +116,8 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         hidePanel()
-        val bubble = windowManager.let { wm ->
-            // Remove any remaining overlay views owned by this service.
-            null
-        }
+        bubble?.let { windowManager.removeView(it) }
+        bubble = null
         super.onDestroy()
     }
 
