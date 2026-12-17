@@ -1,0 +1,8 @@
+name = "nexus-license-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "LICENSES"
+database_name = "nexus-licenses"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
