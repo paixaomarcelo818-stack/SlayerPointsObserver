@@ -165,7 +165,7 @@ class OverlayService : Service() {
             statsView.text = if (stats == null) {
                 "Registre pelo menos duas leituras. Leituras salvas: ${entries.size}."
             } else {
-                "Ganho total: ${stats.gained} pontos\nTempo observado: %.2f h\nMédia: ${stats.perHour} pontos/h\nMaior ganho entre leituras: ${stats.best}".format(stats.hours)
+                "Ganho total: ${stats.gained} pontos\nTempo válido observado: %.2f h\nMédia: ${stats.perHour} pontos/h\nMaior ganho entre leituras: ${stats.best}\nReinicializações detectadas: ${stats.resets}".format(stats.hours)
             }
         }
         val recordButton = Button(this).apply {
