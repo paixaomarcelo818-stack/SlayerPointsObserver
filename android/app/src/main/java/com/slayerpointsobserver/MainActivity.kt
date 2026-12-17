@@ -64,13 +64,13 @@ class MainActivity : Activity() {
         val activateButton = Button(this).apply {
             text = "Ativar NEXUS RELEASE"
             setOnClickListener {
-                isEnabled = false
+                this@apply.isEnabled = false
                 licenseStatus.text = "Validando chave no servidor..."
                 val candidate = licenseInput.text.toString()
                 executor.execute {
                     val result = runCatching { LicenseManager.activate(this@MainActivity, candidate) }
                     mainHandler.post {
-                        isEnabled = true
+                        this@apply.isEnabled = true
                         if (result.getOrDefault(false)) {
                             licenseInput.text.clear()
                             licenseStatus.text = "Licença ativada pelo servidor."
@@ -110,12 +110,12 @@ class MainActivity : Activity() {
         startPanelButton = Button(this).apply {
             text = "Ativar painel flutuante"
             setOnClickListener {
-                isEnabled = false
+                this@apply.isEnabled = false
                 licenseStatus.text = "Conferindo licença com o servidor..."
                 executor.execute {
                     val valid = LicenseManager.validate(this@MainActivity)
                     mainHandler.post {
-                        isEnabled = true
+                        this@apply.isEnabled = true
                         if (valid) requestOverlayAndStart() else {
                             LicenseManager.clear(this@MainActivity)
                             refreshLicenseStatus()
