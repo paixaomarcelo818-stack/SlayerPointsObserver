@@ -1,4 +1,3 @@
-
 name: Android Build
 
 on:
@@ -24,10 +23,9 @@ jobs:
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Dar permissão ao Gradle
-        run: chmod +x gradlew
+        with:
+          gradle-version: '8.7'
 
       - name: Compilar Android
-        run: ./gradlew assembleDebug
-        
+        working-directory: android
+        run: gradle assembleDebug
