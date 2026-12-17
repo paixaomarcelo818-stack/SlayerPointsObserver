@@ -31,6 +31,7 @@ class OverlayService : Service() {
     private var bubble: Button? = null
     private var expanded = false
     private val updateExecutor = Executors.newSingleThreadExecutor()
+    private val localStore by lazy(LazyThreadSafetyMode.NONE) { LocalStore(applicationContext) }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val bg = Color.rgb(8, 12, 22)
