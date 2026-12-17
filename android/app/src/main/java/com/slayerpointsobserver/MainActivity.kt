@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         }
         val licenseInput = EditText(this).apply {
             hint = "Digite sua chave de ativação"
-            singleLine = true
+            setSingleLine(true)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         }
         val activateButton = Button(this).apply {
