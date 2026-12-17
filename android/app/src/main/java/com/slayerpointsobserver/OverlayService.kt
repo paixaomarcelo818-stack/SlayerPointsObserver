@@ -178,6 +178,25 @@ class OverlayService : Service() {
         }
         root.addView(monitor)
 
+        root.addView(section("Jogo e compatibilidade", "Transparência sobre o que o aplicativo consegue verificar"))
+        val compatibility = cardLayout()
+        listOf(
+            Triple("Jogo detectado", "Não conectado", muted),
+            Triple("Compatibilidade da versão", "Não verificada", warning),
+            Triple("Automação de jogo", "Desativada", muted),
+            Triple("Atualização do NEXUS", "Verificação ao abrir o app", accent),
+            Triple("Instalação de atualização", "Confirmada pelo usuário", blue)
+        ).forEach { item ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            line.addView(text("●", 11f, item.third, true))
+            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+            line.addView(text(item.second, 9f, item.third))
+            compatibility.addView(line)
+            addGap(compatibility, 10)
+        }
+        compatibility.addView(text("O NEXUS não se conecta ao jogo nem confirma versões instaladas. A checagem automática existente consulta apenas releases oficiais do próprio aplicativo; o Android mantém a confirmação da instalação.", 10f, muted))
+        root.addView(compatibility)
+
         root.addView(section("Central de alertas"))
         val alerts = cardLayout()
         alerts.addView(text("Tudo certo por enquanto", 12f, white, true))
