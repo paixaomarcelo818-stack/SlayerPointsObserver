@@ -64,12 +64,21 @@ class MainActivity : Activity() {
         val activateButton = Button(this).apply {
             text = "Ativar NEXUS RELEASE"
             setOnClickListener {
-                val accepted = LicenseManager.activate(this@MainActivity, licenseInput.text.toString())
-                if (accepted) {
-                    licenseInput.text.clear()
-                    refreshLicenseStatus()
-                } else {
-                    licenseStatus.text = "Chave inválida. Confira e tente novamente."
+                isEnabled = false
+                licenseStatus.text = "Validando chave no servidor..."
+                val candidate = licenseInput.text.toString()
+                executor.execute {
+                    val result = runCatching { LicenseManager.activate(this@MainActivity, candidate) }
+                    mainHandler.post {
+                        isEnabled = true
+                        if (result.getOrDefault(false)) {
+                            licenseInput.text.clear()
+                            licenseStatus.text = "Licença ativada pelo servidor."
+                            refreshLicenseStatus()
+                        } else {
+                            licenseStatus.text = result.exceptionOrNull()?.message ?: "Não foi possível ativar. Verifique a conexão."
+                        }
+                    }
                 }
             }
         }
@@ -101,16 +110,25 @@ class MainActivity : Activity() {
         startPanelButton = Button(this).apply {
             text = "Ativar painel flutuante"
             setOnClickListener {
-                if (LicenseManager.isActivated(this@MainActivity)) requestOverlayAndStart()
-                else refreshLicenseStatus()
+                isEnabled = false
+                licenseStatus.text = "Conferindo licença com o servidor..."
+                executor.execute {
+                    val valid = LicenseManager.validate(this@MainActivity)
+                    mainHandler.post {
+                        isEnabled = true
+                        if (valid) requestOverlayAndStart() else {
+                            LicenseManager.clear(this@MainActivity)
+                            refreshLicenseStatus()
+                            licenseStatus.text = "Licença inválida, expirada ou servidor indisponível."
+                        }
+                    }
+                }
             }
         }
         stopPanelButton = Button(this).apply {
             text = "Fechar painel flutuante"
             setOnClickListener {
-                if (LicenseManager.isActivated(this@MainActivity)) {
-                    stopService(Intent(this@MainActivity, OverlayService::class.java))
-                } else refreshLicenseStatus()
+                stopService(Intent(this@MainActivity, OverlayService::class.java))
             }
         }
         updateStatus = TextView(this).apply {
@@ -151,6 +169,7 @@ class MainActivity : Activity() {
         setContentView(layout)
 
         refreshLicenseStatus()
+        verifySavedLicense()
         refreshPermissionStatus()
         checkForUpdates()
     }
@@ -162,14 +181,27 @@ class MainActivity : Activity() {
     }
 
     private fun refreshLicenseStatus() {
-        val active = LicenseManager.isActivated(this)
-        licenseStatus.text = if (active) {
-            "Licença de demonstração ativada neste dispositivo."
+        val hasToken = LicenseManager.hasActivationToken(this)
+        licenseStatus.text = if (hasToken) {
+            "Chave registrada. A validade será confirmada pelo servidor."
         } else {
-            "NEXUS RELEASE não ativado. Informe a chave para liberar o painel."
+            "NEXUS RELEASE não ativado. Informe uma chave emitida pelo servidor."
         }
-        startPanelButton.isEnabled = active
-        stopPanelButton.isEnabled = active
+        startPanelButton.isEnabled = hasToken
+        stopPanelButton.isEnabled = true
+    }
+
+    private fun verifySavedLicense() {
+        if (!LicenseManager.hasActivationToken(this)) return
+        licenseStatus.text = "Revalidando licença no servidor..."
+        executor.execute {
+            val valid = LicenseManager.validate(this)
+            mainHandler.post {
+                if (!valid) LicenseManager.clear(this)
+                refreshLicenseStatus()
+                if (!valid) licenseStatus.text = "Licença não validada. Ative novamente com uma chave válida."
+            }
+        }
     }
 
     private fun refreshPermissionStatus() {
