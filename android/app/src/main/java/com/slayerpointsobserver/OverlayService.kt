@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -20,7 +21,7 @@ import android.widget.TextView
 
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
-    private var panel: LinearLayout? = null
+    private var panel: View? = null
     private var bubble: Button? = null
     private var expanded = false
 
@@ -215,7 +216,7 @@ class OverlayService : Service() {
         panel = content
         try {
             windowManager.addView(scroll, params)
-            panel = scroll as? LinearLayout
+            panel = scroll
         } catch (_: Exception) {
             panel = null
             expanded = false
