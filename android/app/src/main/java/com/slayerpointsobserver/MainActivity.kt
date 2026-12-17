@@ -29,11 +29,11 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "Slayer Points Observer"
+            text = "NEXUS — Slayer Observer"
             textSize = 24f
         }
         val description = TextView(this).apply {
-            text = "Protótipo de painel flutuante. Os controles abaixo são apenas demonstração e não alteram os dados do Idle Slayer."
+            text = "NEXUS Control Center: painel flutuante, monitoramento técnico e verificação de atualizações. Os multiplicadores são apenas demonstração e não alteram o Idle Slayer."
             textSize = 16f
             setPadding(0, 20, 0, 24)
         }
