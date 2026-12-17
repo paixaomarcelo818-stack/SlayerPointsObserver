@@ -43,19 +43,23 @@ O aplicativo não deve solicitar permissões que não sejam necessárias à fun�
 - Gradle 8.7.
 - .NET SDK 8 para os testes do Core.
 
-### Android — APK de depuração
+### Android — APKs de validação
 
 Na raiz do repositório:
 
 ```bash
 gradle -p android assembleDebug
+gradle -p android assembleRelease
 ```
 
-Saída esperada:
+Saídas esperadas:
 
 ```text
 android/app/build/outputs/apk/debug/app-debug.apk
+android/app/build/outputs/apk/release/app-release-unsigned.apk
 ```
+
+O APK `release-unsigned` é apenas para validar a variante de lançamento e **não está assinado nem pronto para instalação/distribuição**. A assinatura final deve ser feita pelo responsável do projeto, em ambiente confiável, usando uma chave protegida que nunca seja enviada ao GitHub ou ao chat.
 
 ### Testes do Core
 
