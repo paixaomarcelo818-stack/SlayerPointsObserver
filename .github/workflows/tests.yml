@@ -46,9 +46,14 @@ jobs:
       - name: Compilar APK de depuração
         run: gradle -p android assembleDebug
 
-      - name: Publicar APK como artefato
+      - name: Compilar APK release sem assinatura
+        run: gradle -p android assembleRelease
+
+      - name: Publicar APKs de validação
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: nexus-validation-apks
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
