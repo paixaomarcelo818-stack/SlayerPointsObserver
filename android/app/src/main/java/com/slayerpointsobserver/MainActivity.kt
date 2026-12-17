@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.concurrent.Executors
@@ -24,6 +25,9 @@ class MainActivity : Activity() {
     private lateinit var permissionStatus: TextView
     private var latestReleaseUrl: String? = null
     private lateinit var openReleaseButton: Button
+    private lateinit var licenseStatus: TextView
+    private lateinit var startPanelButton: Button
+    private lateinit var stopPanelButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +45,33 @@ class MainActivity : Activity() {
             text = "NEXUS Control Center: painel flutuante, permissões do Android e verificação de atualizações. Os multiplicadores são apenas demonstração e não alteram o Idle Slayer."
             textSize = 16f
             setPadding(0, 20, 0, 24)
+        }
+
+        val licenseTitle = TextView(this).apply {
+            text = "NEXUS RELEASE — Ativação"
+            textSize = 18f
+            setPadding(0, 12, 0, 8)
+        }
+        licenseStatus = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, 4, 0, 8)
+        }
+        val licenseInput = EditText(this).apply {
+            hint = "Digite sua chave de ativação"
+            singleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        }
+        val activateButton = Button(this).apply {
+            text = "Ativar NEXUS RELEASE"
+            setOnClickListener {
+                val accepted = LicenseManager.activate(this@MainActivity, licenseInput.text.toString())
+                if (accepted) {
+                    licenseInput.text.clear()
+                    refreshLicenseStatus()
+                } else {
+                    licenseStatus.text = "Chave inválida. Confira e tente novamente."
+                }
+            }
         }
 
         val permissionTitle = TextView(this).apply {
@@ -67,13 +98,20 @@ class MainActivity : Activity() {
             }
         }
 
-        val startButton = Button(this).apply {
+        startPanelButton = Button(this).apply {
             text = "Ativar painel flutuante"
-            setOnClickListener { requestOverlayAndStart() }
+            setOnClickListener {
+                if (LicenseManager.isActivated(this@MainActivity)) requestOverlayAndStart()
+                else refreshLicenseStatus()
+            }
         }
-        val stopButton = Button(this).apply {
+        stopPanelButton = Button(this).apply {
             text = "Fechar painel flutuante"
-            setOnClickListener { stopService(Intent(this@MainActivity, OverlayService::class.java)) }
+            setOnClickListener {
+                if (LicenseManager.isActivated(this@MainActivity)) {
+                    stopService(Intent(this@MainActivity, OverlayService::class.java))
+                } else refreshLicenseStatus()
+            }
         }
         updateStatus = TextView(this).apply {
             text = "Atualizações: ainda não verificadas."
@@ -96,18 +134,23 @@ class MainActivity : Activity() {
 
         layout.addView(title)
         layout.addView(description)
+        layout.addView(licenseTitle)
+        layout.addView(licenseStatus)
+        layout.addView(licenseInput)
+        layout.addView(activateButton)
         layout.addView(permissionTitle)
         layout.addView(permissionStatus)
         layout.addView(overlayPermissionButton)
         layout.addView(notificationPermissionButton)
         layout.addView(appSettingsButton)
-        layout.addView(startButton)
-        layout.addView(stopButton)
+        layout.addView(startPanelButton)
+        layout.addView(stopPanelButton)
         layout.addView(updateStatus)
         layout.addView(checkUpdatesButton)
         layout.addView(openReleaseButton)
         setContentView(layout)
 
+        refreshLicenseStatus()
         refreshPermissionStatus()
         checkForUpdates()
     }
@@ -115,6 +158,18 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::permissionStatus.isInitialized) refreshPermissionStatus()
+        if (::licenseStatus.isInitialized) refreshLicenseStatus()
+    }
+
+    private fun refreshLicenseStatus() {
+        val active = LicenseManager.isActivated(this)
+        licenseStatus.text = if (active) {
+            "Licença de demonstração ativada neste dispositivo."
+        } else {
+            "NEXUS RELEASE não ativado. Informe a chave para liberar o painel."
+        }
+        startPanelButton.isEnabled = active
+        stopPanelButton.isEnabled = active
     }
 
     private fun refreshPermissionStatus() {
