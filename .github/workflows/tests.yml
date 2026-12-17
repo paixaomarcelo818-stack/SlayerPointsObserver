@@ -1,5 +1,4 @@
-
-name: Android Build
+name: Testes e build Android
 
 on:
   push:
@@ -9,25 +8,47 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  core-tests:
+    name: Testes do Core (.NET 8)
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java
+      - name: Configurar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Executar testes do Core
+        run: dotnet run --project tests/Core.Tests/Core.Tests.csproj
+
+  android-build:
+    name: Compilar aplicativo Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
+      - name: Configurar Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Dar permissão ao Gradle
-        run: chmod +x gradlew
+      - name: Compilar APK de depuração
+        run: gradle -p android assembleDebug
 
-      - name: Compilar Android
-        run: ./gradlew assembleDebug
-        
+      - name: Publicar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
