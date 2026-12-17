@@ -1,7 +1,9 @@
 package com.slayerpointsobserver
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,10 +17,13 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val overlayRequestCode = 4102
+    private val notificationRequestCode = 4103
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var updateStatus: TextView
+    private lateinit var permissionStatus: TextView
     private var latestReleaseUrl: String? = null
+    private lateinit var openReleaseButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,10 +38,35 @@ class MainActivity : Activity() {
             textSize = 24f
         }
         val description = TextView(this).apply {
-            text = "NEXUS Control Center: painel flutuante, monitoramento técnico e verificação de atualizações. Os multiplicadores são apenas demonstração e não alteram o Idle Slayer."
+            text = "NEXUS Control Center: painel flutuante, permissões do Android e verificação de atualizações. Os multiplicadores são apenas demonstração e não alteram o Idle Slayer."
             textSize = 16f
             setPadding(0, 20, 0, 24)
         }
+
+        val permissionTitle = TextView(this).apply {
+            text = "Permissões restritas do Android"
+            textSize = 18f
+            setPadding(0, 18, 0, 8)
+        }
+        permissionStatus = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, 4, 0, 12)
+        }
+        val overlayPermissionButton = Button(this).apply {
+            text = "Configurar sobreposição de tela"
+            setOnClickListener { openOverlaySettings() }
+        }
+        val notificationPermissionButton = Button(this).apply {
+            text = "Ativar notificações"
+            setOnClickListener { requestNotificationPermission() }
+        }
+        val appSettingsButton = Button(this).apply {
+            text = "Abrir configurações do aplicativo"
+            setOnClickListener {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+        }
+
         val startButton = Button(this).apply {
             text = "Ativar painel flutuante"
             setOnClickListener { requestOverlayAndStart() }
@@ -54,7 +84,7 @@ class MainActivity : Activity() {
             text = "Verificar atualizações"
             setOnClickListener { checkForUpdates() }
         }
-        val openReleaseButton = Button(this).apply {
+        openReleaseButton = Button(this).apply {
             text = "Abrir atualização oficial"
             isEnabled = false
             setOnClickListener {
@@ -63,10 +93,14 @@ class MainActivity : Activity() {
                 }
             }
         }
-        this.openReleaseButton = openReleaseButton
 
         layout.addView(title)
         layout.addView(description)
+        layout.addView(permissionTitle)
+        layout.addView(permissionStatus)
+        layout.addView(overlayPermissionButton)
+        layout.addView(notificationPermissionButton)
+        layout.addView(appSettingsButton)
         layout.addView(startButton)
         layout.addView(stopButton)
         layout.addView(updateStatus)
@@ -74,10 +108,50 @@ class MainActivity : Activity() {
         layout.addView(openReleaseButton)
         setContentView(layout)
 
+        refreshPermissionStatus()
         checkForUpdates()
     }
 
-    private lateinit var openReleaseButton: Button
+    override fun onResume() {
+        super.onResume()
+        if (::permissionStatus.isInitialized) refreshPermissionStatus()
+    }
+
+    private fun refreshPermissionStatus() {
+        val overlay = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+            "Sobreposição de tela: permitida"
+        } else {
+            "Sobreposição de tela: não permitida"
+        }
+        val notifications = if (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            "Notificações: permitidas"
+        } else {
+            "Notificações: não permitidas"
+        }
+        permissionStatus.text = "$overlay\n$notifications\nAs permissões são concedidas pelo Android; o NEXUS não contorna as proteções do sistema."
+    }
+
+    private fun openOverlaySettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            startActivityForResult(intent, overlayRequestCode)
+        } else {
+            refreshPermissionStatus()
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), notificationRequestCode)
+            } else {
+                refreshPermissionStatus()
+            }
+        } else {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        }
+    }
 
     private fun checkForUpdates() {
         updateStatus.text = "Verificando a versão estável no GitHub oficial..."
@@ -106,11 +180,7 @@ class MainActivity : Activity() {
 
     private fun requestOverlayAndStart() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
-            )
-            startActivityForResult(intent, overlayRequestCode)
+            openOverlaySettings()
             return
         }
         startOverlayService()
@@ -119,9 +189,17 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated by Android; retained for compatibility with the minimum SDK.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == overlayRequestCode && Settings.canDrawOverlays(this)) {
-            startOverlayService()
+        if (requestCode == overlayRequestCode) {
+            refreshPermissionStatus()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+                startOverlayService()
+            }
         }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == notificationRequestCode) refreshPermissionStatus()
     }
 
     private fun startOverlayService() {
