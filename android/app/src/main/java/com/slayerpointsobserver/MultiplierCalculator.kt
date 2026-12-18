@@ -1,7 +1,7 @@
 package com.slayerpointsobserver
 
 object MultiplierCalculator {
-    val allowed = listOf(1, 2, 5, 10)
+    val allowed = 2..200
 
     fun project(basePoints: Long, multiplier: Int): Result<Long> {
         if (basePoints < 0) return Result.failure(IllegalArgumentException("Pontos negativos"))
