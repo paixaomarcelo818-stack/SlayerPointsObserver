@@ -201,34 +201,43 @@ class OverlayService : Service() {
             background = shape(card2, 12, Color.rgb(45, 65, 88))
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
-        val multiplierResult = text("Escolha um multiplicador.", 10f, muted)
-        multiplierCard.addView(multiplierInput)
-        val multiplierRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        MultiplierCalculator.allowed.forEach { multiplier ->
-            val control = Button(this).apply {
-                text = "${multiplier}×"
-                isAllCaps = false
-                textSize = 10f
-                setTextColor(white)
-                background = shape(card2, 10)
-                setOnClickListener {
-                    localStore.multiplier = multiplier
-                    val base = multiplierInput.text.toString().toLongOrNull()
-                    multiplierResult.text = if (base == null) {
-                        "Multiplicador ${multiplier}× salvo. Digite os pontos base."
-                    } else {
-                        MultiplierCalculator.project(base, multiplier).fold(
-                            onSuccess = { "Projeção local: $it pontos (${multiplier}×). Não altera o jogo." },
-                            onFailure = { "Valor inválido ou grande demais para calcular." }
-                        )
-                    }
-                }
-            }
-            multiplierRow.addView(control, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
-                if (multiplierRow.childCount > 0) leftMargin = dp(6)
-            })
+        val multiplierChoice = EditText(this).apply {
+            hint = "Multiplicador (2 a 200)"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setSingleLine(true)
+            setText(localStore.multiplier.toString())
+            setTextColor(white)
+            setHintTextColor(muted)
+            background = shape(card2, 12, Color.rgb(45, 65, 88))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
         }
-        multiplierCard.addView(multiplierRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        val multiplierResult = text("Informe os pontos base e um multiplicador entre 2x e 200x.", 10f, muted)
+        val projectButton = Button(this).apply {
+            text = "CALCULAR PROJEÇÃO"
+            isAllCaps = false
+            setTextColor(bg)
+            background = shape(accent, 12)
+            setOnClickListener {
+                val base = multiplierInput.text.toString().toLongOrNull()
+                val multiplier = multiplierChoice.text.toString().toIntOrNull()
+                if (base == null || multiplier == null || multiplier !in MultiplierCalculator.allowed) {
+                    multiplierResult.text = "Informe pontos válidos e um multiplicador inteiro de 2x a 200x."
+                    return@setOnClickListener
+                }
+                runCatching { localStore.multiplier = multiplier }
+                    .onFailure {
+                        multiplierResult.text = "Não foi possível salvar esse multiplicador."
+                        return@setOnFailure
+                    }
+                multiplierResult.text = MultiplierCalculator.project(base, multiplier).fold(
+                    onSuccess = { "Projeção local: $it pontos (${multiplier}×). Não altera o jogo." },
+                    onFailure = { "Resultado excede o limite de cálculo permitido." }
+                )
+            }
+        }
+        multiplierCard.addView(multiplierInput)
+        multiplierCard.addView(multiplierChoice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        multiplierCard.addView(projectButton, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
         multiplierCard.addView(multiplierResult.apply { setPadding(0, dp(9), 0, 0) })
         root.addView(multiplierCard)
 
