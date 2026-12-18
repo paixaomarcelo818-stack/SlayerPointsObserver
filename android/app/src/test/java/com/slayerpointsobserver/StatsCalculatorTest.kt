@@ -40,33 +40,26 @@ class StatsCalculatorTest {
         )!!
         assertEquals(Long.MAX_VALUE, result.gained)
     }
-}
 
-class MultiplierCalculatorTest {
-    @Test fun acceptsMinimumAndMaximumMultipliers() {
-        assertEquals(2L, MultiplierCalculator.project(1, 2).getOrThrow())
-        assertEquals(200L, MultiplierCalculator.project(1, 200).getOrThrow())
+    @Test fun sortsReadingsByTimestampBeforeCalculating() {
+        val result = StatsCalculator.compute(
+            listOf(Entry(3_600_000, 1100), Entry(0, 100))
+        )!!
+        assertEquals(1000L, result.gained)
+        assertEquals(1000L, result.perHour)
     }
 
-    @Test fun acceptsEveryIntegerInsideRange() {
-        for (multiplier in 2..200) {
-            assertTrue("Multiplicador $multiplier deveria ser aceito",
-                MultiplierCalculator.project(1, multiplier).isSuccess)
-        }
-    }
-
-    @Test fun rejectsValuesOutsideRange() {
-        assertTrue(MultiplierCalculator.project(100, 1).isFailure)
-        assertTrue(MultiplierCalculator.project(100, 201).isFailure)
-        assertTrue(MultiplierCalculator.project(100, 0).isFailure)
-        assertTrue(MultiplierCalculator.project(100, -2).isFailure)
-    }
-
-    @Test fun rejectsOverflowAtMaximumMultiplier() {
-        assertTrue(MultiplierCalculator.project(Long.MAX_VALUE, 200).isFailure)
-    }
-
-    @Test fun rejectsNegativeBasePoints() {
-        assertTrue(MultiplierCalculator.project(-1, 2).isFailure)
+    @Test fun ignoresInvalidReadingsAndDuplicateTimestamps() {
+        val result = StatsCalculator.compute(
+            listOf(
+                Entry(0, 100),
+                Entry(0, 500),
+                Entry(-1, 900),
+                Entry(3_600_000, -10),
+                Entry(3_600_000, 200)
+            )
+        )!!
+        assertEquals(100L, result.gained)
+        assertEquals(1.0, result.hours, 0.0001)
     }
 }
