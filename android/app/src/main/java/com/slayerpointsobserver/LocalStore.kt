@@ -25,18 +25,11 @@ class LocalStore(context: Context) {
             } else null
         }
 
-    var multiplier: Int
-        get() = prefs.getInt(KEY_MULTIPLIER, 2).takeIf { it in MultiplierCalculator.allowed } ?: 2
-        set(value) {
-            require(value in MultiplierCalculator.allowed)
-            prefs.edit().putInt(KEY_MULTIPLIER, value).apply()
-        }
 
     fun clearHistory() { prefs.edit().remove(KEY_HISTORY).apply() }
 
     private companion object {
         const val KEY_HISTORY = "history"
-        const val KEY_MULTIPLIER = "multiplier"
         const val MAX_ENTRIES = 5000
     }
 }
