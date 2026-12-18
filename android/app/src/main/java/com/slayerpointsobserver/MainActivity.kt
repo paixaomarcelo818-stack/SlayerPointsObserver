@@ -42,7 +42,7 @@ class MainActivity : Activity() {
             textSize = 24f
         }
         val description = TextView(this).apply {
-            text = "NEXUS: painel flutuante para registrar leituras manualmente, salvar histórico local, calcular estatísticas e projetar multiplicadores. Não altera o Idle Slayer."
+            text = "NEXUS: painel flutuante para registrar leituras manualmente e calcular estatísticas a partir do histórico local. Não altera o Idle Slayer."
             textSize = 16f
             setPadding(0, 20, 0, 24)
         }
