@@ -34,7 +34,7 @@ class MainActivity : Activity() {
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(40, 48, 40, 32)
+            setPadding(dp(40), dp(48), dp(40), dp(32))
         }
 
         val title = TextView(this).apply {
@@ -113,13 +113,17 @@ class MainActivity : Activity() {
                 this@apply.isEnabled = false
                 licenseStatus.text = "Conferindo licença com o servidor..."
                 executor.execute {
-                    val valid = LicenseManager.validate(this@MainActivity)
+                    val validation = runCatching { LicenseManager.validate(this@MainActivity) }
+                    val valid = validation.getOrDefault(false)
                     mainHandler.post {
                         this@apply.isEnabled = true
-                        if (valid) requestOverlayAndStart() else {
+                        if (valid) {
+                            requestOverlayAndStart()
+                        } else {
                             LicenseManager.clear(this@MainActivity)
                             refreshLicenseStatus()
-                            licenseStatus.text = "Licença inválida, expirada ou servidor indisponível."
+                            licenseStatus.text = validation.exceptionOrNull()?.message
+                                ?: "Licença inválida, expirada ou servidor indisponível."
                         }
                     }
                 }
@@ -195,11 +199,15 @@ class MainActivity : Activity() {
         if (!LicenseManager.hasActivationToken(this)) return
         licenseStatus.text = "Revalidando licença no servidor..."
         executor.execute {
-            val valid = LicenseManager.validate(this)
+            val validation = runCatching { LicenseManager.validate(this) }
+            val valid = validation.getOrDefault(false)
             mainHandler.post {
                 if (!valid) LicenseManager.clear(this)
                 refreshLicenseStatus()
-                if (!valid) licenseStatus.text = "Licença não validada. Ative novamente com uma chave válida."
+                if (!valid) {
+                    licenseStatus.text = validation.exceptionOrNull()?.message
+                        ?: "Licença não validada. Ative novamente com uma chave válida."
+                }
             }
         }
     }
@@ -297,6 +305,9 @@ class MainActivity : Activity() {
             startService(intent)
         }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
         executor.shutdownNow()
