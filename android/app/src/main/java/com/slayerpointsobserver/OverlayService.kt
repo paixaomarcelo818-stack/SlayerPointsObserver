@@ -38,10 +38,8 @@ class OverlayService : Service() {
     private val card = Color.rgb(17, 25, 40)
     private val card2 = Color.rgb(23, 34, 52)
     private val accent = Color.rgb(0, 225, 190)
-    private val blue = Color.rgb(92, 155, 255)
     private val muted = Color.rgb(145, 160, 183)
     private val white = Color.rgb(239, 245, 255)
-    private val warning = Color.rgb(255, 190, 90)
 
     override fun onCreate() {
         super.onCreate()
@@ -81,10 +79,6 @@ class OverlayService : Service() {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(14), dp(13), dp(14), dp(13))
         background = shape(card, 17)
-    }
-
-    private fun addGap(parent: LinearLayout, height: Int = 8) {
-        parent.addView(View(this), LinearLayout.LayoutParams(1, dp(height)))
     }
 
     private fun showBubble() {
@@ -190,57 +184,6 @@ class OverlayService : Service() {
         refreshStats()
         root.addView(pointsCard)
 
-        root.addView(section("Multiplicador de projeção", "Estimativa local: não altera pontos nem memória do jogo."))
-        val multiplierCard = cardLayout()
-        val multiplierInput = EditText(this).apply {
-            hint = "Pontos base para projeção"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setSingleLine(true)
-            setTextColor(white)
-            setHintTextColor(muted)
-            background = shape(card2, 12, Color.rgb(45, 65, 88))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-        val multiplierChoice = EditText(this).apply {
-            hint = "Multiplicador (2 a 200)"
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setSingleLine(true)
-            setText(localStore.multiplier.toString())
-            setTextColor(white)
-            setHintTextColor(muted)
-            background = shape(card2, 12, Color.rgb(45, 65, 88))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-        val multiplierResult = text("Informe os pontos base e um multiplicador entre 2x e 200x.", 10f, muted)
-        val projectButton = Button(this).apply {
-            text = "CALCULAR PROJEÇÃO"
-            isAllCaps = false
-            setTextColor(bg)
-            background = shape(accent, 12)
-            setOnClickListener {
-                val base = multiplierInput.text.toString().toLongOrNull()
-                val multiplier = multiplierChoice.text.toString().toIntOrNull()
-                if (base == null || multiplier == null || multiplier !in MultiplierCalculator.allowed) {
-                    multiplierResult.text = "Informe pontos válidos e um multiplicador inteiro de 2x a 200x."
-                    return@setOnClickListener
-                }
-                try {
-                    localStore.multiplier = multiplier
-                } catch (_: Exception) {
-                    multiplierResult.text = "Não foi possível salvar esse multiplicador."
-                    return@setOnClickListener
-                }
-                multiplierResult.text = MultiplierCalculator.project(base, multiplier).fold(
-                    onSuccess = { "Projeção local: $it pontos (${multiplier}×). Não altera o jogo." },
-                    onFailure = { "Resultado excede o limite de cálculo permitido." }
-                )
-            }
-        }
-        multiplierCard.addView(multiplierInput)
-        multiplierCard.addView(multiplierChoice, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        multiplierCard.addView(projectButton, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
-        multiplierCard.addView(multiplierResult.apply { setPadding(0, dp(9), 0, 0) })
-        root.addView(multiplierCard)
 
         root.addView(section("Dados locais", "Informações reais armazenadas pelo NEXUS neste aparelho"))
         val localInfo = cardLayout()
@@ -304,7 +247,7 @@ class OverlayService : Service() {
         root.addView(section("Informações"))
         val about = cardLayout()
         about.addView(text("NEXUS • Slayer Points Observer", 11f, white, true))
-        about.addView(text("Painel local de estatísticas e projeções. Registra leituras informadas pelo usuário; não altera pontos, memória, arquivos ou partidas.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        about.addView(text("Painel local de registro e estatísticas. Registra leituras informadas pelo usuário; não altera pontos, memória, arquivos ou partidas.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
         root.addView(about)
 
         val close = Button(this).apply {
