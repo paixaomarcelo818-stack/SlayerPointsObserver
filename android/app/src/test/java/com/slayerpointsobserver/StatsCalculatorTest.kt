@@ -56,7 +56,8 @@ class StatsCalculatorTest {
                 Entry(0, 500),
                 Entry(-1, 900),
                 Entry(3_600_000, -10),
-                Entry(3_600_000, 200)
+                Entry(3_600_000, 500),
+                Entry(7_200_000, 600)
             )
         )!!
         assertEquals(100L, result.gained)
