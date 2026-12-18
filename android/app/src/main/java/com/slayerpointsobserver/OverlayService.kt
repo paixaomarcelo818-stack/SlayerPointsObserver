@@ -123,7 +123,7 @@ class OverlayService : Service() {
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(11), 0, 0, 0)
             addView(text("NEXUS", 20f, white, true))
-            addView(text("SLAYER OBSERVER  •  v1.0", 9f, muted, true))
+            addView(text("SLAYER POINTS OBSERVER", 9f, muted, true))
         }
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(text("✕", 18f, muted, true).apply {
@@ -143,7 +143,7 @@ class OverlayService : Service() {
                 addView(text("Interface local • modo observador", 10f, muted))
             }
             addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(text("DEMO", 9f, accent, true))
+            addView(text("LOCAL", 9f, accent, true))
         }
         root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(15) })
 
@@ -232,40 +232,11 @@ class OverlayService : Service() {
         multiplierCard.addView(multiplierResult.apply { setPadding(0, dp(9), 0, 0) })
         root.addView(multiplierCard)
 
-        root.addView(section("Monitoramento", "Estado do próprio aplicativo"))
-        val monitor = cardLayout()
-        listOf(
-            Triple("Serviço flutuante", "Ativo nesta sessão", accent),
-            Triple("Coleta de dados do jogo", "Entrada manual", muted),
-            Triple("Conexão com servidores do jogo", "Não utilizada", muted)
-        ).forEach { item ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            line.addView(text("●", 11f, item.third, true))
-            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-            line.addView(text(item.second, 9f, item.third))
-            monitor.addView(line)
-            addGap(monitor, 10)
-        }
-        root.addView(monitor)
-
-        root.addView(section("Jogo e compatibilidade", "Transparência sobre o que o aplicativo consegue verificar"))
-        val compatibility = cardLayout()
-        listOf(
-            Triple("Jogo detectado", "Não conectado", muted),
-            Triple("Compatibilidade da versão", "Não verificada", warning),
-            Triple("Automação de jogo", "Desativada", muted),
-            Triple("Atualização do NEXUS", "Verificação ao abrir o app", accent),
-            Triple("Instalação de atualização", "Confirmada pelo usuário", blue)
-        ).forEach { item ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            line.addView(text("●", 11f, item.third, true))
-            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-            line.addView(text(item.second, 9f, item.third))
-            compatibility.addView(line)
-            addGap(compatibility, 10)
-        }
-        compatibility.addView(text("O NEXUS não se conecta ao jogo nem confirma versões instaladas. Os registros são informados pelo usuário e armazenados localmente.", 10f, muted))
-        root.addView(compatibility)
+        root.addView(section("Dados locais", "Informações reais armazenadas pelo NEXUS neste aparelho"))
+        val localInfo = cardLayout()
+        localInfo.addView(text("Armazenamento: histórico local do aplicativo", 11f, white, true))
+        localInfo.addView(text("Origem das leituras: valores digitados pelo usuário. O app não lê nem modifica dados internos do jogo.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        root.addView(localInfo)
 
         root.addView(section("Atualização do NEXUS", "Consulta manual da última versão estável no GitHub"))
         val updateCard = cardLayout()
@@ -319,12 +290,6 @@ class OverlayService : Service() {
         updateCard.addView(updateButton, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(10) })
         updateCard.addView(text("A instalação não é automática. O Android e o usuário mantêm o controle da instalação.", 9f, muted).apply { setPadding(0, dp(7), 0, 0) })
         root.addView(updateCard)
-
-        root.addView(section("Central de alertas"))
-        val alerts = cardLayout()
-        alerts.addView(text("Tudo certo por enquanto", 12f, white, true))
-        alerts.addView(text("Avisos técnicos locais podem informar falhas do painel ou necessidade de reabrir o serviço. Não detecta ações de administradores nem monitoramento interno do jogo.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
-        root.addView(alerts)
 
         root.addView(section("Informações"))
         val about = cardLayout()
