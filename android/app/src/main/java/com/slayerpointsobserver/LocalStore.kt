@@ -26,7 +26,7 @@ class LocalStore(context: Context) {
         }
 
     var multiplier: Int
-        get() = prefs.getInt(KEY_MULTIPLIER, 1).takeIf { it in MultiplierCalculator.allowed } ?: 1
+        get() = prefs.getInt(KEY_MULTIPLIER, 2).takeIf { it in MultiplierCalculator.allowed } ?: 2
         set(value) {
             require(value in MultiplierCalculator.allowed)
             prefs.edit().putInt(KEY_MULTIPLIER, value).apply()
