@@ -43,6 +43,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Executar testes unitários Kotlin
+        run: gradle -p android testDebugUnitTest
+
       - name: Compilar APK de depuração
         run: gradle -p android assembleDebug
 

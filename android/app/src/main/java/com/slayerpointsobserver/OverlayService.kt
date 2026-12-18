@@ -14,10 +14,12 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,16 +31,15 @@ class OverlayService : Service() {
     private var bubble: Button? = null
     private var expanded = false
     private val updateExecutor = Executors.newSingleThreadExecutor()
+    private val localStore by lazy(LazyThreadSafetyMode.NONE) { LocalStore(applicationContext) }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val bg = Color.rgb(8, 12, 22)
     private val card = Color.rgb(17, 25, 40)
     private val card2 = Color.rgb(23, 34, 52)
     private val accent = Color.rgb(0, 225, 190)
-    private val blue = Color.rgb(92, 155, 255)
     private val muted = Color.rgb(145, 160, 183)
     private val white = Color.rgb(239, 245, 255)
-    private val warning = Color.rgb(255, 190, 90)
 
     override fun onCreate() {
         super.onCreate()
@@ -80,10 +81,6 @@ class OverlayService : Service() {
         background = shape(card, 17)
     }
 
-    private fun addGap(parent: LinearLayout, height: Int = 8) {
-        parent.addView(View(this), LinearLayout.LayoutParams(1, dp(height)))
-    }
-
     private fun showBubble() {
         val button = Button(this).apply {
             text = "N"
@@ -120,7 +117,7 @@ class OverlayService : Service() {
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(11), 0, 0, 0)
             addView(text("NEXUS", 20f, white, true))
-            addView(text("SLAYER OBSERVER  •  v1.0", 9f, muted, true))
+            addView(text("SLAYER POINTS OBSERVER", 9f, muted, true))
         }
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(text("✕", 18f, muted, true).apply {
@@ -140,68 +137,59 @@ class OverlayService : Service() {
                 addView(text("Interface local • modo observador", 10f, muted))
             }
             addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(text("DEMO", 9f, accent, true))
+            addView(text("LOCAL", 9f, accent, true))
         }
         root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(15) })
 
-        root.addView(section("Atalhos demonstrativos", "Controles visuais locais — não modificam o jogo."))
-        val toggles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        listOf("2X", "5X", "80X", "100X", "200X", "ALERTA").chunked(2).forEach { pair ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { name ->
-                var active = false
-                val control = Button(this).apply {
-                    text = "$name  ·  OFF"; textSize = 10f; isAllCaps = false
-                    setTextColor(white); background = shape(card2, 13, Color.rgb(45, 65, 88))
-                    setOnClickListener {
-                        active = !active
-                        text = "$name  ·  " + if (active) "DEMO ON" else "OFF"
-                        setTextColor(if (active) accent else white)
-                    }
-                }
-                line.addView(control, LinearLayout.LayoutParams(0, dp(45), 1f).apply {
-                    if (line.childCount > 0) leftMargin = dp(8)
-                })
+        root.addView(section("Registrar pontos", "Digite o total exibido no Idle Slayer. O registro fica salvo somente neste aparelho."))
+        val pointsCard = cardLayout()
+        val pointsInput = EditText(this).apply {
+            hint = "Total atual de pontos"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setSingleLine(true)
+            setTextColor(white)
+            setHintTextColor(muted)
+            background = shape(card2, 12, Color.rgb(45, 65, 88))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        val statsView = text("", 10f, muted)
+        fun refreshStats() {
+            val entries = localStore.load()
+            val stats = StatsCalculator.compute(entries)
+            statsView.text = if (stats == null) {
+                "Registre pelo menos duas leituras. Leituras salvas: ${entries.size}."
+            } else {
+                "Ganho total: ${stats.gained} pontos\nTempo válido observado: %.2f h\nMédia: ${stats.perHour} pontos/h\nMaior ganho entre leituras: ${stats.best}\nReinicializações detectadas: ${stats.resets}".format(stats.hours)
             }
-            if (pair.size == 1) line.addView(View(this), LinearLayout.LayoutParams(0, dp(45), 1f).apply { leftMargin = dp(8) })
-            toggles.addView(line, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
         }
-        root.addView(toggles)
+        val recordButton = Button(this).apply {
+            text = "REGISTRAR LEITURA"
+            isAllCaps = false
+            setTextColor(bg)
+            background = shape(accent, 12)
+            setOnClickListener {
+                val points = pointsInput.text.toString().toLongOrNull()
+                if (points == null) {
+                    statsView.text = "Digite um total válido de pontos."
+                    return@setOnClickListener
+                }
+                runCatching { localStore.add(Entry(System.currentTimeMillis(), points)) }
+                    .onSuccess { pointsInput.text.clear(); refreshStats() }
+                    .onFailure { statsView.text = "Não foi possível salvar esta leitura." }
+            }
+        }
+        pointsCard.addView(pointsInput)
+        pointsCard.addView(recordButton, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+        pointsCard.addView(statsView.apply { setPadding(0, dp(10), 0, 0) })
+        refreshStats()
+        root.addView(pointsCard)
 
-        root.addView(section("Monitoramento", "Estado do próprio aplicativo"))
-        val monitor = cardLayout()
-        listOf(
-            Triple("Serviço flutuante", "Ativo nesta sessão", accent),
-            Triple("Coleta de dados do jogo", "Não realizada", muted),
-            Triple("Conexão com servidores do jogo", "Não utilizada", muted)
-        ).forEach { item ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            line.addView(text("●", 11f, item.third, true))
-            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-            line.addView(text(item.second, 9f, item.third))
-            monitor.addView(line)
-            addGap(monitor, 10)
-        }
-        root.addView(monitor)
 
-        root.addView(section("Jogo e compatibilidade", "Transparência sobre o que o aplicativo consegue verificar"))
-        val compatibility = cardLayout()
-        listOf(
-            Triple("Jogo detectado", "Não conectado", muted),
-            Triple("Compatibilidade da versão", "Não verificada", warning),
-            Triple("Automação de jogo", "Desativada", muted),
-            Triple("Atualização do NEXUS", "Verificação ao abrir o app", accent),
-            Triple("Instalação de atualização", "Confirmada pelo usuário", blue)
-        ).forEach { item ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            line.addView(text("●", 11f, item.third, true))
-            line.addView(text("  ${item.first}", 11f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-            line.addView(text(item.second, 9f, item.third))
-            compatibility.addView(line)
-            addGap(compatibility, 10)
-        }
-        compatibility.addView(text("O NEXUS não se conecta ao jogo nem confirma versões instaladas. A checagem automática existente consulta apenas releases oficiais do próprio aplicativo; o Android mantém a confirmação da instalação.", 10f, muted))
-        root.addView(compatibility)
+        root.addView(section("Dados locais", "Informações reais armazenadas pelo NEXUS neste aparelho"))
+        val localInfo = cardLayout()
+        localInfo.addView(text("Armazenamento: histórico local do aplicativo", 11f, white, true))
+        localInfo.addView(text("Origem das leituras: valores digitados pelo usuário. O app não lê nem modifica dados internos do jogo.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        root.addView(localInfo)
 
         root.addView(section("Atualização do NEXUS", "Consulta manual da última versão estável no GitHub"))
         val updateCard = cardLayout()
@@ -256,16 +244,10 @@ class OverlayService : Service() {
         updateCard.addView(text("A instalação não é automática. O Android e o usuário mantêm o controle da instalação.", 9f, muted).apply { setPadding(0, dp(7), 0, 0) })
         root.addView(updateCard)
 
-        root.addView(section("Central de alertas"))
-        val alerts = cardLayout()
-        alerts.addView(text("Tudo certo por enquanto", 12f, white, true))
-        alerts.addView(text("Avisos técnicos locais podem informar falhas do painel ou necessidade de reabrir o serviço. Não detecta ações de administradores nem monitoramento interno do jogo.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
-        root.addView(alerts)
-
         root.addView(section("Informações"))
         val about = cardLayout()
         about.addView(text("NEXUS • Slayer Points Observer", 11f, white, true))
-        about.addView(text("Ferramenta independente de observação da interface. Os controles de multiplicador são apenas ilustrativos; não alteram pontos, memória, arquivos ou partidas.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
+        about.addView(text("Painel local de registro e estatísticas. Registra leituras informadas pelo usuário; não altera pontos, memória, arquivos ou partidas.", 10f, muted).apply { setPadding(0, dp(5), 0, 0) })
         root.addView(about)
 
         val close = Button(this).apply {
@@ -278,7 +260,7 @@ class OverlayService : Service() {
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(root); background = shape(bg, 25) }
         val params = WindowManager.LayoutParams(
             dp(340), dp(590), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.CENTER }
         try {

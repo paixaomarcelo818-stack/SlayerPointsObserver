@@ -1,46 +1,30 @@
-# Slayer Points Observer — protótipo Android
+# Slayer Points Observer — NEXUS Android
 
-Este módulo cria um aplicativo Android independente com uma bolha flutuante e o painel NEXUS.
+Aplicativo Android independente com painel flutuante para acompanhar manualmente leituras de pontos e calcular estatísticas locais.
 
-## Painel NEXUS
+## Funções implementadas
 
-- Visual escuro com detalhes verde-água, cartões organizados e rolagem.
-- Cabeçalho com identidade do app e status da sessão.
-- Atalhos demonstrativos em grade.
-- Seções separadas para monitoramento local, alertas técnicos e informações.
-- Bolha flutuante para abrir e fechar o painel.
+- Registrar manualmente o total de pontos mostrado pelo usuário.
+- Salvar leituras e horários no armazenamento privado do aplicativo.
+- Manter até 5.000 registros locais.
+- Calcular ganho acumulado, tempo observado, média por hora, maior ganho entre leituras e reinicializações detectadas.
+- Projetar valores usando multiplicadores locais permitidos (1x, 2x, 5x e 10x), com validação de overflow.
+- Guardar a última escolha de multiplicador.
+- Verificar releases do próprio NEXUS no GitHub e abrir a página oficial quando houver atualização.
+- Painel flutuante controlado pelo usuário, com permissões concedidas pelo Android.
 
-## Escopo e segurança
+## Limites explícitos
 
-- Aplicativo independente do Idle Slayer.
-- Solicita a permissão Android de exibição sobre outros apps.
-- Os controles 2x, 5x, 80x, 100x, 200x e ALERTA são apenas estados visuais locais.
-- **Nenhum controle altera pontos, memória, arquivos, compras, partidas ou dados do jogo.**
-- O painel não acessa monitoramento interno, ferramentas administrativas privadas ou dados de outros jogadores.
-- Alertas referem-se somente ao funcionamento local do próprio aplicativo.
+- As leituras são digitadas pelo usuário; o aplicativo não lê memória, arquivos ou estado interno do Idle Slayer.
+- Os multiplicadores servem somente para cálculos de projeção dentro do NEXUS. Não multiplicam pontos no jogo.
+- Não há conexão com servidores do jogo, automação de partidas, alteração de ranking, compras, anúncios ou sincronização.
+- A compatibilidade com versões do jogo não é detectada.
+- Atualizações do NEXUS não são instaladas silenciosamente: a instalação depende do usuário e do Android.
 
-## Estado do jogo e compatibilidade no painel
+## Privacidade
 
-- O painel informa claramente que não há conexão nem detecção do jogo.
-- A compatibilidade da versão do jogo aparece como não verificada, pois o app não consulta nem inspeciona o jogo.
-- Automação de jogo permanece desativada.
-- O status de atualização refere-se somente ao próprio NEXUS: consulta releases estáveis ao abrir a tela principal.
-- O painel flutuante também oferece uma verificação manual da release estável do NEXUS e pode abrir a página oficial quando encontra uma versão mais nova.
-- A instalação de uma nova versão continua dependendo da confirmação do usuário e do Android.
-
-## Atualizações do aplicativo
-
-- Ao abrir o app, consulta a última release estável do repositório oficial no GitHub; também há verificação manual.
-- Se detectar uma versão mais nova, mostra a versão e as notas e permite abrir a página oficial da release.
-- A instalação continua sob controle do Android e do usuário. O protótipo não baixa nem instala APK silenciosamente.
-
-## Limitações atuais do atualizador
-
-- A verificação depende de uma release estável publicada no GitHub. Se não houver release, ou não houver internet, o app informa que não conseguiu verificar.
-- O atualizador ainda não baixa, valida hash/assinatura nem instala o pacote automaticamente.
-- A compatibilidade com atualizações do Idle Slayer não é detectada automaticamente; precisa de uma fonte oficial de versão e de testes para cada versão do jogo.
-- Não existe ainda verificação periódica em segundo plano.
+O histórico é armazenado localmente em SharedPreferences privadas do aplicativo. Não há envio dessas leituras para servidores externos.
 
 ## Build
 
-Abra esta pasta em um ambiente Android com JDK 17, Android SDK 35 e Gradle 8.7 ou compatível. O redesign ainda precisa ser compilado e testado em dispositivo Android.
+O workflow GitHub Actions executa os testes Kotlin, os testes do Core .NET 8 e compila APKs Android Debug e Release. O APK Release gerado pelo workflow é sem assinatura de distribuição.
