@@ -224,11 +224,12 @@ class OverlayService : Service() {
                     multiplierResult.text = "Informe pontos válidos e um multiplicador inteiro de 2x a 200x."
                     return@setOnClickListener
                 }
-                runCatching { localStore.multiplier = multiplier }
-                    .onFailure {
-                        multiplierResult.text = "Não foi possível salvar esse multiplicador."
-                        return@setOnFailure
-                    }
+                try {
+                    localStore.multiplier = multiplier
+                } catch (_: Exception) {
+                    multiplierResult.text = "Não foi possível salvar esse multiplicador."
+                    return@setOnClickListener
+                }
                 multiplierResult.text = MultiplierCalculator.project(base, multiplier).fold(
                     onSuccess = { "Projeção local: $it pontos (${multiplier}×). Não altera o jogo." },
                     onFailure = { "Resultado excede o limite de cálculo permitido." }
