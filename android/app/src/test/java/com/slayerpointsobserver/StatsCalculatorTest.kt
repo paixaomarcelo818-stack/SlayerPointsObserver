@@ -43,15 +43,30 @@ class StatsCalculatorTest {
 }
 
 class MultiplierCalculatorTest {
-    @Test fun projectsWithAllowedMultiplier() {
-        assertEquals(500L, MultiplierCalculator.project(100, 5).getOrThrow())
+    @Test fun acceptsMinimumAndMaximumMultipliers() {
+        assertEquals(2L, MultiplierCalculator.project(1, 2).getOrThrow())
+        assertEquals(200L, MultiplierCalculator.project(1, 200).getOrThrow())
     }
 
-    @Test fun rejectsUnsupportedMultiplier() {
-        assertTrue(MultiplierCalculator.project(100, 3).isFailure)
+    @Test fun acceptsEveryIntegerInsideRange() {
+        for (multiplier in 2..200) {
+            assertTrue("Multiplicador $multiplier deveria ser aceito",
+                MultiplierCalculator.project(1, multiplier).isSuccess)
+        }
     }
 
-    @Test fun rejectsOverflow() {
-        assertTrue(MultiplierCalculator.project(Long.MAX_VALUE, 10).isFailure)
+    @Test fun rejectsValuesOutsideRange() {
+        assertTrue(MultiplierCalculator.project(100, 1).isFailure)
+        assertTrue(MultiplierCalculator.project(100, 201).isFailure)
+        assertTrue(MultiplierCalculator.project(100, 0).isFailure)
+        assertTrue(MultiplierCalculator.project(100, -2).isFailure)
+    }
+
+    @Test fun rejectsOverflowAtMaximumMultiplier() {
+        assertTrue(MultiplierCalculator.project(Long.MAX_VALUE, 200).isFailure)
+    }
+
+    @Test fun rejectsNegativeBasePoints() {
+        assertTrue(MultiplierCalculator.project(-1, 2).isFailure)
     }
 }
