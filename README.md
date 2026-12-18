@@ -1,89 +1,50 @@
 # NEXUS — Slayer Points Observer
 
-Aplicativo Android de demonstração para painel flutuante local, diagnóstico básico de permissões e consulta manual de atualizações publicadas no GitHub.
+Aplicativo Android nativo para registrar manualmente leituras de pontos e calcular estatísticas locais.
 
-> **Escopo:** o NEXUS não altera dados, pontuação, memória ou funcionamento de jogos. Os botões de multiplicador são apenas demonstrações visuais locais.
+> **Limite importante:** o NEXUS não lê nem modifica a memória, os arquivos, as recompensas ou a pontuação do Idle Slayer. Os valores são informados manualmente pelo usuário. Não há multiplicador de jogo neste aplicativo.
 
-## Estado do projeto
+## Recursos implementados
 
-- Aplicativo Android nativo em Kotlin.
-- Pacote: `com.slayerpointsobserver`.
-- Versão atual do código: `0.1.0`.
-- SDK mínimo: Android 8.0 (API 26).
-- Compilação: Java 17 e Gradle 8.7.
-- O workflow de CI executa os testes do Core (.NET 8) e compila um APK de depuração.
+- Painel flutuante iniciado e encerrado pelo usuário.
+- Registro manual do total de pontos exibido no jogo.
+- Histórico local de até 5.000 leituras.
+- Cálculo de ganho observado, tempo entre leituras, média por hora, maior ganho entre leituras e reinicializações detectadas.
+- Verificação do estado das permissões de sobreposição e notificações.
+- Atalhos para as configurações oficiais do Android.
+- Consulta manual da última release estável no GitHub.
 
-## Recursos
+## Limitações
 
-- Painel flutuante que o usuário inicia e encerra manualmente.
-- Controles demonstrativos que alteram somente o estado visual da interface.
-- Exibição do estado das permissões de sobreposição e notificações.
-- Atalhos para as telas oficiais de configurações do Android.
-- Consulta manual à API oficial de releases do GitHub.
-- Abertura da página oficial da versão publicada; o aplicativo não instala atualizações silenciosamente.
+- O aplicativo não se conecta ao processo do Idle Slayer.
+- Não altera recompensas, almas, pontos, memória ou arquivos do jogo.
+- Não oferece multiplicadores, cheats ou bypass.
+- As estatísticas dependem de leituras digitadas pelo usuário e não são telemetria automática do jogo.
+- A consulta de atualização abre a página da release; não instala APK automaticamente.
 
-## Permissões Android
+## Compilar
 
-| Permissão | Finalidade |
-| --- | --- |
-| `INTERNET` | Consultar a API pública de releases do GitHub. |
-| `SYSTEM_ALERT_WINDOW` | Exibir o painel flutuante após autorização explícita do usuário nas configurações do Android. |
-| `FOREGROUND_SERVICE` | Manter o serviço do painel enquanto estiver ativo. |
-| `FOREGROUND_SERVICE_SPECIAL_USE` | Declarar o tipo especial do serviço em primeiro plano. |
-| `POST_NOTIFICATIONS` | Exibir a notificação do serviço em versões compatíveis do Android. |
-
-O aplicativo não deve solicitar permissões que não sejam necessárias à função descrita. O NEXUS não tenta contornar controles do Android; a concessão é feita pelo próprio sistema.
-
-## Compilar e testar
-
-### Requisitos
-
-- JDK 17.
-- Android SDK compatível com compileSdk 35.
-- Gradle 8.7.
-- .NET SDK 8 para os testes do Core.
-
-### Android — APKs de validação
-
-Na raiz do repositório:
+Requisitos: JDK 17, Android SDK compatível com compileSdk 35 e Gradle 8.7.
 
 ```bash
 gradle -p android assembleDebug
 gradle -p android assembleRelease
 ```
 
-Saídas esperadas:
+APK de depuração esperado: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-android/app/build/outputs/apk/release/app-release-unsigned.apk
-```
+O APK release gerado sem assinatura não está pronto para distribuição. A assinatura deve ser feita pelo responsável do projeto em ambiente confiável.
 
-O APK `release-unsigned` é apenas para validar a variante de lançamento e **não está assinado nem pronto para instalação/distribuição**. A assinatura final deve ser feita pelo responsável do projeto, em ambiente confiável, usando uma chave protegida que nunca seja enviada ao GitHub ou ao chat.
+## Testes do Core
 
-### Testes do Core
-
-Na raiz do repositório:
+Com .NET SDK 8 instalado:
 
 ```bash
 dotnet run --project tests/Core.Tests/Core.Tests.csproj
 ```
 
-O GitHub Actions executa essas duas verificações em pushes e pull requests.
+A CI verifica os testes do Core e a compilação Android. Uma CI verde não substitui testes em dispositivo físico.
 
-## Segurança e distribuição
+## Segurança
 
-- Um resultado verde na CI confirma apenas os passos automatizados executados; não é uma certificação de segurança.
-- APKs `debug` são para desenvolvimento e teste, não para distribuição pública.
-- Antes de distribuir, gere uma variante `release`, proteja a chave de assinatura fora do repositório e teste a instalação em dispositivos reais.
-- Nunca envie senhas, tokens, keystores ou chaves privadas para commits, issues ou mensagens.
-- Faça revisão independente das permissões, dependências, tráfego de rede e comportamento do aplicativo antes de uma publicação.
-- Não prometa ausência total de malware com base apenas em análise estática ou compilação.
-
-## Atualizações
-
-O verificador consulta somente a API oficial de releases deste repositório. Ele apresenta a página da publicação para o usuário; não baixa nem instala APK automaticamente. Instale somente versões que você consiga verificar e cuja origem seja confiável.
-
-## Contribuição
-
-Mantenha as alterações focadas no escopo de diagnóstico e demonstração. Mudanças de permissões devem incluir justificativa técnica, validação na CI e testes em versões Android compatíveis.
+O app solicita apenas permissões necessárias ao painel flutuante e à consulta de releases. O usuário concede permissões nas configurações do Android. Não coloque tokens, senhas ou chaves de assinatura no repositório.
