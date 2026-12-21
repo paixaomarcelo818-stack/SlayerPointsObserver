@@ -145,7 +145,7 @@ jobs:
                   errors.append(f"Missing validation/build file: {path}")
 
           if errors:
-              print("\\n".join(errors))
+              print("\n".join(errors))
               sys.exit(1)
 
           print("Static project contract passed.")
