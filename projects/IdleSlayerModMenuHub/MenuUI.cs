@@ -7,7 +7,7 @@ public sealed class MenuUI
     private readonly ConfigManager _config;
     private readonly FeatureManager _features;
     private bool _visible = true;
-    private Rect _window = new(24f, 40f, 340f, 510f);
+    private Rect _window = new(24f, 40f, 340f, 570f);
 
     public MenuUI(ConfigManager config, FeatureManager features)
     {
@@ -33,6 +33,13 @@ public sealed class MenuUI
 
         GUILayout.Label("PROTÓTIPO DE INTERFACE");
         GUILayout.Label("Os multiplicadores ainda não alteram os ganhos do jogo.");
+
+        var compatibility = _config.GetGameVersionCompatibility();
+        GUILayout.Space(8f);
+        GUILayout.Label("COMPATIBILIDADE DO JOGO");
+        GUILayout.Label("Versão: " + (compatibility.NormalizedVersion ?? "não detectada"));
+        GUILayout.Label("Status: " + compatibility.StatusLabel);
+        GUILayout.Label(compatibility.Message);
 
         GUILayout.Space(8f);
         GUILayout.Label("MOEDAS");
