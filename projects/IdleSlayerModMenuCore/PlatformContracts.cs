@@ -48,7 +48,7 @@ public sealed class PlatformCapabilities
         if (string.IsNullOrWhiteSpace(value))
             return fallback;
 
-        return value.Replace("\r", " ").Replace("\n", " ").Trim();
+        return value!.Replace("\r", " ").Replace("\n", " ").Trim();
     }
 }
 
