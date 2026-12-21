@@ -1,0 +1,95 @@
+name: Mod Menu Static Validation
+
+on:
+  push:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  pull_request:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate project structure and configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate project XML and source contract
+        shell: python
+        run: |
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path("projects/IdleSlayerModMenuHub")
+          project = root / "IdleSlayerModMenu.csproj"
+          required = [
+              "ModMenuHub.cs",
+              "ConfigManager.cs",
+              "MultiplierManager.cs",
+              "FeatureManager.cs",
+              "MenuUI.cs",
+              "Diagnostics.cs",
+              "GameIntegration.cs",
+              "README.md",
+          ]
+
+          errors = []
+          if not project.is_file():
+              errors.append(f"Missing project file: {project}")
+          else:
+              try:
+                  tree = ET.parse(project)
+                  refs = {
+                      node.attrib.get("Include", "")
+                      for node in tree.findall(".//Reference")
+                  }
+                  expected = {
+                      "MelonLoader",
+                      "Il2Cppmscorlib",
+                      "Assembly-CSharp",
+                      "UnityEngine.CoreModule",
+                      "UnityEngine.IMGUIModule",
+                      "Il2CppInterop.Runtime",
+                      "Il2CppInterop.Common",
+                  }
+                  missing_refs = sorted(expected - refs)
+                  if missing_refs:
+                      errors.append("Missing assembly references: " + ", ".join(missing_refs))
+                  target = tree.findtext(".//TargetFramework")
+                  if target != "net6.0":
+                      errors.append(f"Unexpected TargetFramework: {target!r}")
+              except ET.ParseError as exc:
+                  errors.append(f"Invalid project XML: {exc}")
+
+          for name in required:
+              if not (root / name).is_file():
+                  errors.append(f"Missing source file: {root / name}")
+
+          for name in ["ConfigManager.cs", "MultiplierManager.cs"]:
+              path = root / name
+              if path.is_file():
+                  source = path.read_text(encoding="utf-8")
+                  if "Math.Clamp" not in source or "2f" not in source or "200f" not in source:
+                      errors.append(f"{name}: expected multiplier bounds 2x–200x were not found")
+
+          menu = root / "MenuUI.cs"
+          if menu.is_file():
+              source = menu.read_text(encoding="utf-8")
+              for marker in ["SALVAR", "MINIMIZAR", "PROTÓTIPO DE INTERFACE"]:
+                  if marker not in source:
+                      errors.append(f"MenuUI.cs: missing UI marker {marker!r}")
+
+          if errors:
+              print("Static validation failed:")
+              for error in errors:
+                  print(f"- {error}")
+              sys.exit(1)
+
+          print("Static validation passed.")
+          print("Note: this check does not compile the mod or verify runtime compatibility.")
