@@ -8,7 +8,7 @@ O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitet
 - `IdleSlayerModMenuCore/`: biblioteca independente do jogo com regras de faixa e aplicação de multiplicadores.
 - `tests/Core.Tests/`: runner sem dependência das DLLs privadas do jogo; cobre o Core original e as regras de multiplicadores.
 - `tests/HubCompileStubs/`: API mínima de compilação usada somente pela CI para verificar o código C# do Hub sem redistribuir assemblies de terceiros.
-- `.github/workflows/modmenu-static-check.yml`: CI para compilar os núcleos, executar os testes, compilar o Hub contra o shim e validar os scripts.
+- `.github/workflows/modmenu-static-check.yml`: CI para compilar os núcleos, executar os testes, compilar o Hub contra o shim e validar os scripts Bash/PowerShell, XML e arquivos obrigatórios.
 
 ## Regras numéricas
 
@@ -40,11 +40,11 @@ O runner `tests/Core.Tests/Core.Tests.csproj` contém **39 casos**: 18 casos exi
 
 A CI também compila o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. Esse shim permite encontrar erros de sintaxe, ligações internas e incompatibilidades com a superfície mínima documentada que o protótipo utiliza. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
-Execuções recentes dos workflows:
-- **Mod Menu Validation** — [run 50860159734](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50860159734): build do Core independente, testes e validação estrutural passaram.
-- **Testes do projeto** — [run 50860159619](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50860159619): build do Core original e testes passaram.
+Últimas execuções confirmadas antes da atualização das versões das actions:
+- **Mod Menu Validation** — [run 50862550627](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50862550627): build do Core, 39 testes, compilação do Hub contra o shim e verificações estáticas passaram.
+- **Testes do projeto** — [run 50862539653](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50862539653): build do Core original e testes passaram.
 
-A CI não executa o jogo nem testa a renderização real do menu.
+O workflow de validação também analisa a sintaxe do helper PowerShell e do Bash. As actions foram atualizadas para `actions/checkout@v7` e `actions/setup-dotnet@v6`; os jobs seguintes validam essa atualização. A CI não executa o jogo nem testa a renderização real do menu.
 
 ## Compilação do Hub na instalação real
 
