@@ -55,16 +55,16 @@ namespace SlayerPoints.Tests
 
         private sealed class FixedGameVersionProvider : IGameVersionProvider
         {
-            private readonly string? _version;
+            private readonly string _version;
             private readonly bool _available;
 
-            public FixedGameVersionProvider(string? version, bool available = true)
+            public FixedGameVersionProvider(string version, bool available = true)
             {
                 _version = version;
                 _available = available;
             }
 
-            public bool TryGetGameVersion(out string? version)
+            public bool TryGetGameVersion(out string version)
             {
                 version = _version;
                 return _available;
