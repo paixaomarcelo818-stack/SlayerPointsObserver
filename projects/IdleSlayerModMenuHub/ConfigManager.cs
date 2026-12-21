@@ -8,6 +8,8 @@ namespace IdleSlayerModMenuHub;
 public sealed class ConfigManager : IPlatformAdapter
 {
     private readonly MelonPreferences_Category _category;
+    private readonly IGameVersionProvider? _gameVersionProvider;
+    private readonly GameVersionCompatibilityService _versionCompatibility = new();
 
     public MelonPreferences_Entry<bool> EnableCoinMultiplier { get; }
     public MelonPreferences_Entry<float> CoinMultiplier { get; }
@@ -15,8 +17,9 @@ public sealed class ConfigManager : IPlatformAdapter
     public MelonPreferences_Entry<float> SlayerPointsMultiplier { get; }
     public MelonPreferences_Entry<bool> EnableDiagnostics { get; }
 
-    public ConfigManager(string name)
+    public ConfigManager(string name, IGameVersionProvider? gameVersionProvider = null)
     {
+        _gameVersionProvider = gameVersionProvider;
         _category = MelonPreferences.CreateCategory(name);
         EnableCoinMultiplier = _category.CreateEntry("EnableCoinMultiplier", false);
         CoinMultiplier = _category.CreateEntry("CoinMultiplier", MultiplierRange.Minimum);
@@ -26,8 +29,28 @@ public sealed class ConfigManager : IPlatformAdapter
         ClampValues();
     }
 
+    public GameVersionCompatibilityResult GetGameVersionCompatibility()
+    {
+        if (_gameVersionProvider == null)
+            return _versionCompatibility.Evaluate(null);
+
+        try
+        {
+            if (!_gameVersionProvider.TryGetGameVersion(out var detectedVersion))
+                return _versionCompatibility.Evaluate(null);
+
+            return _versionCompatibility.Evaluate(detectedVersion);
+        }
+        catch
+        {
+            // Uma falha no provedor nunca deve transformar uma versão desconhecida em compatível.
+            return _versionCompatibility.Evaluate(null);
+        }
+    }
+
     public PlatformCapabilities GetCapabilities()
     {
+        var compatibility = GetGameVersionCompatibility();
         var target = PlatformTarget.Unknown;
 
         if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
@@ -42,8 +65,9 @@ public sealed class ConfigManager : IPlatformAdapter
             target,
             RuntimeInformation.OSDescription,
             RuntimeInformation.ProcessArchitecture.ToString(),
-            "Não detectada",
-            GameIntegrationStatus.DetectionOnly);
+            compatibility.NormalizedVersion ?? "Não detectada",
+            GameIntegrationStatus.DetectionOnly,
+            compatibility.Status);
     }
 
     public ModMenuSettings LoadSettings()
