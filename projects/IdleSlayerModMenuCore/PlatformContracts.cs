@@ -67,6 +67,7 @@ public sealed class ModMenuSettings
     public float SlayerPointsMultiplier { get; set; } = MultiplierRange.Minimum;
     public bool DiagnosticsEnabled { get; set; } = true;
     public List<XElement> UnknownElements { get; set; } = new List<XElement>();
+    public List<XAttribute> UnknownAttributes { get; set; } = new List<XAttribute>();
 
     public void Normalize()
     {
@@ -87,7 +88,10 @@ public sealed class ModMenuSettings
             DiagnosticsEnabled = DiagnosticsEnabled,
             UnknownElements = UnknownElements == null
                 ? new List<XElement>()
-                : UnknownElements.ConvertAll(element => new XElement(element))
+                : UnknownElements.ConvertAll(element => new XElement(element)),
+            UnknownAttributes = UnknownAttributes == null
+                ? new List<XAttribute>()
+                : UnknownAttributes.ConvertAll(attribute => new XAttribute(attribute))
         };
     }
 }
