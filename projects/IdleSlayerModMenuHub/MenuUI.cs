@@ -7,7 +7,7 @@ public sealed class MenuUI
     private readonly ConfigManager _config;
     private readonly FeatureManager _features;
     private bool _visible = true;
-    private Rect _window = new(24f, 40f, 340f, 430f);
+    private Rect _window = new(24f, 40f, 340f, 465f);
 
     public MenuUI(ConfigManager config, FeatureManager features)
     {
@@ -67,9 +67,12 @@ public sealed class MenuUI
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("SALVAR", GUILayout.Height(32f)))
             _config.Save();
-        if (GUILayout.Button("MINIMIZAR", GUILayout.Height(32f)))
-            _visible = false;
+        if (GUILayout.Button("DESATIVAR TUDO", GUILayout.Height(32f)))
+            _features.DisableAll();
         GUILayout.EndHorizontal();
+
+        if (GUILayout.Button("MINIMIZAR", GUILayout.Height(30f)))
+            _visible = false;
 
         GUILayout.EndVertical();
         GUI.DragWindow(new Rect(0f, 0f, 10000f, 28f));
