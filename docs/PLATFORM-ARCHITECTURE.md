@@ -63,3 +63,14 @@ Um alvo só pode ser marcado como suportado depois de:
 - documentar limitações e procedimento de desativação.
 
 Nenhum desses critérios é substituído por um build de shim ou por testes do núcleo compartilhado.
+
+## Contrato compartilhado já implementado
+
+`projects/IdleSlayerModMenuCore/PlatformContracts.cs` contém os tipos independentes de plataforma:
+
+- `PlatformTarget` identifica Windows x64, Linux x64 e Android ARM64.
+- `PlatformCapabilities` descreve o ambiente, versão do jogo e estado de integração.
+- `ModMenuSettings` representa preferências portáveis, com versão de esquema e normalização 2x–200x.
+- `IPlatformAdapter` define a fronteira para capacidades e persistência de cada adaptador.
+
+O campo `CanModifyGame` só retorna verdadeiro quando o adaptador informa `Verified`. Isso é um contrato de segurança, não uma prova automática: somente uma implementação testada no jogo real deve usar esse estado. Nenhum adaptador Android/Windows/Linux foi declarado pronto por esta alteração.
