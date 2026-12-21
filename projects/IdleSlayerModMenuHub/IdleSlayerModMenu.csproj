@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="MelonLoader">
       <HintPath>$(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll</HintPath>
       <Private>false</Private>
