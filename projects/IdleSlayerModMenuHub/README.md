@@ -1,5 +1,7 @@
 # IdleSlayerModMenuHub — protótipo experimental
 
+**Versão-alvo para a próxima validação:** Idle Slayer **7.4.4**. O número da versão orienta a auditoria, mas não substitui a inspeção das DLLs correspondentes nem o teste real no jogo.
+
 O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitetura separa regras numéricas puras da camada que depende de MelonLoader e Unity.
 
 ## Componentes
