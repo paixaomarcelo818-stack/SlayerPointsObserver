@@ -53,6 +53,24 @@ namespace SlayerPoints.Tests
             public static int CandidateMethod(string label, int amount) => amount;
         }
 
+        private sealed class FixedGameVersionProvider : IGameVersionProvider
+        {
+            private readonly string? _version;
+            private readonly bool _available;
+
+            public FixedGameVersionProvider(string? version, bool available = true)
+            {
+                _version = version;
+                _available = available;
+            }
+
+            public bool TryGetGameVersion(out string? version)
+            {
+                version = _version;
+                return _available;
+            }
+        }
+
         private sealed class MemorySettingsStore : ISettingsStore
         {
             public string Content { get; private set; } = string.Empty;
@@ -780,6 +798,101 @@ namespace SlayerPoints.Tests
                 Assert(found, "O relatório deveria incluir assembly, parâmetros, retorno e tipo de método.");
                 Assert(GameIntegration.FindCandidateMethods(" ").Count == 0,
                     "Nome vazio não deveria iniciar uma varredura reflexiva.");
+            });
+
+            // Compatibilidade de versões: somente entradas explícitas podem ser verificadas.
+            Test("Versão ausente permanece não detectada", () =>
+            {
+                var result = new GameVersionCompatibilityService().Evaluate(null);
+                Assert(result.Status == GameVersionCompatibilityStatus.NotDetected,
+                    "Versão ausente não deveria ser classificada como compatível.");
+                Assert(!result.CanModifyGame, "Versão ausente não pode habilitar integração.");
+            });
+
+            Test("Versão-alvo 7.4.4 é conhecida, mas não verificada", () =>
+            {
+                var result = new GameVersionCompatibilityService().Evaluate("7.4.4");
+                Assert(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
+                    "A versão-alvo deve continuar pendente de validação real.");
+                Assert(!result.CanModifyGame,
+                    "Versão-alvo não verificada não pode habilitar integração.");
+                Assert(result.Message.Contains("ainda não foi verificada"),
+                    "A mensagem deve explicar a ausência de validação.");
+            });
+
+            Test("Versão com prefixo v e quarto componente é normalizada", () =>
+            {
+                var result = new GameVersionCompatibilityService().Evaluate("v7.4.4.0");
+                Assert(result.NormalizedVersion == "7.4.4",
+                    "A versão equivalente deveria ser normalizada para 7.4.4.");
+                Assert(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
+                    "A normalização não deve elevar o estado de compatibilidade.");
+            });
+
+            Test("Nova versão não é aprovada automaticamente", () =>
+            {
+                var result = new GameVersionCompatibilityService().Evaluate("7.4.5");
+                Assert(result.Status == GameVersionCompatibilityStatus.UnrecognizedVersion,
+                    "Versão fora do manifesto deveria exigir validação.");
+                Assert(!result.CanModifyGame,
+                    "Versão não reconhecida não pode habilitar integração.");
+            });
+
+            Test("Identificador inválido não é tratado como versão compatível", () =>
+            {
+                var result = new GameVersionCompatibilityService().Evaluate("7.4.4-preview");
+                Assert(result.Status == GameVersionCompatibilityStatus.InvalidVersion,
+                    "Identificador malformado deveria ser rejeitado.");
+                Assert(!result.CanModifyGame,
+                    "Versão inválida não pode habilitar integração.");
+            });
+
+            Test("Somente entrada explicitamente verificada libera o estado de versão", () =>
+            {
+                var manifest = new GameVersionCompatibilityService(new[]
+                {
+                    new GameVersionCompatibilityEntry("9.0.0", GameVersionCompatibilityStatus.Verified)
+                });
+                var result = manifest.Evaluate("9.0.0");
+                Assert(result.Status == GameVersionCompatibilityStatus.Verified,
+                    "Entrada explicitamente verificada deveria ser reconhecida.");
+                Assert(result.CanModifyGame,
+                    "Resultado verificado deveria expor o estado de versão verificada.");
+            });
+
+            Test("CanModifyGame exige integração e versão verificadas", () =>
+            {
+                var targetOnly = new PlatformCapabilities(
+                    PlatformTarget.WindowsX64, "Windows", "x64", "7.4.4",
+                    GameIntegrationStatus.Verified,
+                    GameVersionCompatibilityStatus.KnownTargetUnverified);
+                var bothVerified = new PlatformCapabilities(
+                    PlatformTarget.WindowsX64, "Windows", "x64", "9.0.0",
+                    GameIntegrationStatus.Verified,
+                    GameVersionCompatibilityStatus.Verified);
+
+                Assert(!targetOnly.CanModifyGame,
+                    "Integração não pode ser liberada com versão não verificada.");
+                Assert(bothVerified.CanModifyGame,
+                    "Os dois estados verificados deveriam satisfazer o contrato.");
+            });
+
+            Test("ConfigManager consulta provedor e mantém 7.4.4 em estado não verificado", () =>
+            {
+                var config = new ConfigManager(
+                    "VersionProviderTests",
+                    new FixedGameVersionProvider("7.4.4"));
+                var capabilities = config.GetCapabilities();
+                var compatibility = config.GetGameVersionCompatibility();
+
+                Assert(capabilities.GameVersion == "7.4.4",
+                    "A versão fornecida deveria aparecer nas capacidades.");
+                Assert(capabilities.CompatibilityStatus == GameVersionCompatibilityStatus.KnownTargetUnverified,
+                    "O Hub não deve presumir que a versão-alvo está validada.");
+                Assert(!capabilities.CanModifyGame,
+                    "O Hub deve manter a integração desativada.");
+                Assert(compatibility.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
+                    "O resultado do serviço deveria ser consistente.");
             });
 
             Test("ConfigManager implementa o contrato de adaptador sem verificar gameplay", () =>
