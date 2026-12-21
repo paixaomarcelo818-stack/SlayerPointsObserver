@@ -56,7 +56,7 @@ Scripts auxiliares que verificam a presença das assemblies obrigatórias antes 
 PowerShell:
 
 ```powershell
-.\\scripts\\build-idle-slayer-modmenu.ps1 -GamePath "C:\\caminho\\para\\Idle Slayer"
+.\scripts\build-idle-slayer-modmenu.ps1 -GamePath "C:\caminho\para\Idle Slayer"
 ```
 
 Bash:
