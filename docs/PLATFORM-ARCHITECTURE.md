@@ -72,5 +72,9 @@ Nenhum desses critérios é substituído por um build de shim ou por testes do n
 - `PlatformCapabilities` descreve o ambiente, versão do jogo e estado de integração.
 - `ModMenuSettings` representa preferências portáveis, com versão de esquema e normalização 2x–200x.
 - `IPlatformAdapter` define a fronteira para capacidades e persistência de cada adaptador.
+- `ISettingsStore`, `FileSettingsStore`, `SettingsXmlCodec` e `SettingsRepository` fornecem persistência XML versionada e independente de UI. O caminho do arquivo é responsabilidade do adaptador.
+- O Hub implementa `IPlatformAdapter` e mapeia o contrato para as preferências já gerenciadas pelo MelonLoader. O adaptador identifica Windows/Linux x64 quando executado nesses ambientes, mas mantém o estado `DetectionOnly`.
 
-O campo `CanModifyGame` só retorna verdadeiro quando o adaptador informa `Verified`. Isso é um contrato de segurança, não uma prova automática: somente uma implementação testada no jogo real deve usar esse estado. Nenhum adaptador Android/Windows/Linux foi declarado pronto por esta alteração.
+O repositório recupera valores padrão quando o arquivo está ausente ou inválido e informa o motivo por `LastLoadError`; falhas de gravação são propagadas. A gravação em arquivo usa um temporário e substituição do arquivo anterior. Isso não adiciona dependência externa ao Core.
+
+O campo `CanModifyGame` só retorna verdadeiro quando o adaptador informa `Verified`. Isso é um contrato de segurança, não uma prova automática: somente uma implementação testada no jogo real deve usar esse estado. Nenhuma integração de gameplay Android/Windows/Linux foi declarada pronta por esta alteração.
