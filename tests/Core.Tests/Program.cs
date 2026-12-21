@@ -247,6 +247,67 @@ namespace SlayerPoints.Tests
                     "Base zero deveria retornar zero.");
             });
 
+
+            Test("Normalize infinito positivo retorna máximo", () =>
+            {
+                Assert(MultiplierRange.Normalize(float.PositiveInfinity) == MultiplierRange.Maximum,
+                    "+Infinity deveria retornar 200x.");
+            });
+
+            Test("Normalize infinito negativo retorna mínimo", () =>
+            {
+                Assert(MultiplierRange.Normalize(float.NegativeInfinity) == MultiplierRange.Minimum,
+                    "-Infinity deveria retornar 2x.");
+            });
+
+            Test("Normalize preserva limites exatos", () =>
+            {
+                Assert(MultiplierRange.Normalize(2f) == 2f, "2x deveria permanecer 2x.");
+                Assert(MultiplierRange.Normalize(200f) == 200f, "200x deveria permanecer 200x.");
+            });
+
+            Test("IsValid rejeita NaN", () =>
+            {
+                Assert(!MultiplierRange.IsValid(float.NaN), "NaN deveria ser inválido.");
+            });
+
+            Test("IsValid rejeita infinitos", () =>
+            {
+                Assert(!MultiplierRange.IsValid(float.PositiveInfinity), "+Infinity deveria ser inválido.");
+                Assert(!MultiplierRange.IsValid(float.NegativeInfinity), "-Infinity deveria ser inválido.");
+            });
+
+            Test("IsValid rejeita acima do máximo", () =>
+            {
+                Assert(!MultiplierRange.IsValid(200.01f), "Valor acima de 200 deveria ser inválido.");
+            });
+
+            Test("Apply com base NaN retorna zero", () =>
+            {
+                Assert(MultiplierRange.Apply(float.NaN, 2f) == 0f,
+                    "Base NaN deveria retornar zero.");
+            });
+
+            Test("Apply com base infinita retorna zero", () =>
+            {
+                Assert(MultiplierRange.Apply(float.PositiveInfinity, 2f) == 0f,
+                    "Base infinita deveria retornar zero.");
+                Assert(MultiplierRange.Apply(float.NegativeInfinity, 2f) == 0f,
+                    "Base -infinita deveria retornar zero.");
+            });
+
+            Test("Apply satura overflow em float máximo", () =>
+            {
+                Assert(MultiplierRange.Apply(float.MaxValue, 200f) == float.MaxValue,
+                    "Overflow deveria saturar em float.MaxValue.");
+            });
+
+            Test("Apply normaliza multiplicador negativo para mínimo", () =>
+            {
+                Assert(MultiplierRange.Apply(10f, -5f) == 20f,
+                    "Multiplicador negativo deveria usar o mínimo de 2x.");
+            });
+
             Console.WriteLine("");
             Console.WriteLine("RESULTADO: " + _pass + " passaram; " +
                               _fail + " falharam.");
