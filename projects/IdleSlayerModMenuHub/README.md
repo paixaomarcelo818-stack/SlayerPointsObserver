@@ -95,7 +95,7 @@ O MelonLoader precisa ter sido executado ao menos uma vez para gerar as assembli
 1. Compilar com as assemblies da instalação-alvo e corrigir eventuais incompatibilidades de API.
 2. Testar carregamento e interface dentro do jogo, sem tocar no save.
 3. Inspecionar as assemblies da versão exata antes de considerar qualquer API de ganho. Não adicionar patches Harmony especulativos.
-4. Tratar Android como alvo separado. A DLL de desktop não deve ser considerada compatível com Android sem loader, assemblies e testes específicos.
+4. Tratar Android como alvo separado. A matriz oficial do MelonLoader consultada marca Android ARM64 como WIP e Android x86/x64 como não compatíveis. A DLL de desktop não deve ser considerada compatível com Android sem loader, assemblies e testes específicos. Veja https://github.com/LavaGang/MelonLoader/.
 
 A referência de desenvolvimento do MelonLoader descreve `OnGUI` como callback de eventos IMGUI e orienta a referenciar manualmente as assemblies do jogo e do Unity: https://github.com/LavaGang/MelonWiki/blob/master/docs/modders/quickstart.md.
 
