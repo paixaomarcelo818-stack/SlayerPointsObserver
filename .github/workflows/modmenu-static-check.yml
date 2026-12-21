@@ -5,13 +5,13 @@ on:
     paths:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
-      - 'tests/IdleSlayerModMenuCore.Tests/**'
+      - 'tests/Core.Tests/**'
       - '.github/workflows/modmenu-static-check.yml'
   pull_request:
     paths:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
-      - 'tests/IdleSlayerModMenuCore.Tests/**'
+      - 'tests/Core.Tests/**'
       - '.github/workflows/modmenu-static-check.yml'
   workflow_dispatch:
 
@@ -31,8 +31,8 @@ jobs:
       - name: Build platform-independent core
         run: dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj --configuration Release
 
-      - name: Run multiplier rule tests
-        run: dotnet run --project tests/IdleSlayerModMenuCore.Tests/IdleSlayerModMenuCore.Tests.csproj --configuration Release
+      - name: Run core and multiplier rule tests
+        run: dotnet run --project tests/Core.Tests/Core.Tests.csproj --configuration Release
 
   static-contract:
     name: Validate mod project structure
@@ -73,6 +73,9 @@ jobs:
               project_refs = [node.attrib.get("Include", "") for node in tree.findall(".//ProjectReference")]
               if "../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" not in project_refs:
                   errors.append("Missing platform-independent core project reference.")
+              idle_slayer_path = tree.findtext(".//IdleSlayerPath")
+              if idle_slayer_path != "$(IDLESLAYER_PATH)":
+                  errors.append("IdleSlayerPath must be configurable through IDLESLAYER_PATH.")
           except (OSError, ET.ParseError) as exc:
               errors.append(f"Invalid or missing project XML: {exc}")
 
