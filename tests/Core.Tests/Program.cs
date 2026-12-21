@@ -533,6 +533,30 @@ namespace SlayerPoints.Tests
                 Assert(!loaded.DiagnosticsEnabled, "Preferência de diagnóstico foi perdida.");
             });
 
+            Test("Settings XML preserva elementos desconhecidos", () =>
+            {
+                var originalXml = SettingsXmlCodec.Serialize(new ModMenuSettings());
+                var extendedXml = originalXml.Replace(
+                    "</IdleSlayerModMenuSettings>",
+                    "<futureSetting><nested>keep-me</nested></futureSetting></IdleSlayerModMenuSettings>");
+
+                ModMenuSettings loaded;
+                string error;
+                Assert(SettingsXmlCodec.TryDeserialize(extendedXml, out loaded, out error),
+                    "A leitura do XML estendido falhou: " + error);
+                Assert(loaded.UnknownElements.Count == 1,
+                    "O elemento desconhecido não foi armazenado.");
+
+                var copied = loaded.Copy();
+                loaded.UnknownElements[0].Element("nested").Value = "changed";
+                Assert(copied.UnknownElements[0].Element("nested").Value == "keep-me",
+                    "Copy deveria clonar profundamente os elementos XML.");
+
+                var roundTripped = SettingsXmlCodec.Serialize(copied);
+                Assert(roundTripped.Contains("<futureSetting><nested>keep-me</nested></futureSetting>"),
+                    "O elemento desconhecido não foi preservado na serialização.");
+            });
+
             Test("SettingsRepository salva e carrega pelo armazenamento", () =>
             {
                 var store = new MemorySettingsStore();
