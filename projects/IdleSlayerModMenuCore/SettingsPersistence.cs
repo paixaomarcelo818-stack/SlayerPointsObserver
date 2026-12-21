@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Xml;
@@ -84,15 +86,33 @@ public static class SettingsXmlCodec
         var normalized = settings.Copy();
         normalized.Normalize();
 
-        var document = new XDocument(
-            new XElement("IdleSlayerModMenuSettings",
-                new XAttribute("schemaVersion", ModMenuSettings.CurrentSchemaVersion),
-                new XElement("coinMultiplierEnabled", normalized.CoinMultiplierEnabled),
-                new XElement("slayerPointsMultiplierEnabled", normalized.SlayerPointsMultiplierEnabled),
-                new XElement("coinMultiplier", normalized.CoinMultiplier.ToString("R", CultureInfo.InvariantCulture)),
-                new XElement("slayerPointsMultiplier", normalized.SlayerPointsMultiplier.ToString("R", CultureInfo.InvariantCulture)),
-                new XElement("diagnosticsEnabled", normalized.DiagnosticsEnabled)));
+        var root = new XElement("IdleSlayerModMenuSettings",
+            new XAttribute("schemaVersion", ModMenuSettings.CurrentSchemaVersion),
+            new XElement("coinMultiplierEnabled", normalized.CoinMultiplierEnabled),
+            new XElement("slayerPointsMultiplierEnabled", normalized.SlayerPointsMultiplierEnabled),
+            new XElement("coinMultiplier", normalized.CoinMultiplier.ToString("R", CultureInfo.InvariantCulture)),
+            new XElement("slayerPointsMultiplier", normalized.SlayerPointsMultiplier.ToString("R", CultureInfo.InvariantCulture)),
+            new XElement("diagnosticsEnabled", normalized.DiagnosticsEnabled));
 
+        var knownNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "coinMultiplierEnabled",
+            "slayerPointsMultiplierEnabled",
+            "coinMultiplier",
+            "slayerPointsMultiplier",
+            "diagnosticsEnabled"
+        };
+
+        if (normalized.UnknownElements != null)
+        {
+            foreach (var unknown in normalized.UnknownElements)
+            {
+                if (unknown != null && !knownNames.Contains(unknown.Name.LocalName))
+                    root.Add(new XElement(unknown));
+            }
+        }
+
+        var document = new XDocument(root);
         return document.ToString(SaveOptions.DisableFormatting);
     }
 
@@ -143,6 +163,15 @@ public static class SettingsXmlCodec
                 return false;
             }
 
+            var knownNames = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "coinMultiplierEnabled",
+                "slayerPointsMultiplierEnabled",
+                "coinMultiplier",
+                "slayerPointsMultiplier",
+                "diagnosticsEnabled"
+            };
+
             settings = new ModMenuSettings
             {
                 SchemaVersion = version,
@@ -150,7 +179,11 @@ public static class SettingsXmlCodec
                 SlayerPointsMultiplierEnabled = pointsEnabled,
                 CoinMultiplier = coinMultiplier,
                 SlayerPointsMultiplier = pointsMultiplier,
-                DiagnosticsEnabled = diagnosticsEnabled
+                DiagnosticsEnabled = diagnosticsEnabled,
+                UnknownElements = root.Elements()
+                    .Where(element => !knownNames.Contains(element.Name.LocalName))
+                    .Select(element => new XElement(element))
+                    .ToList()
             };
             settings.Normalize();
             return true;
