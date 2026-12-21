@@ -118,7 +118,7 @@ public static class SettingsXmlCodec
                 return false;
             }
 
-            var versionText = (string)root.Attribute("schemaVersion");
+            string? versionText = (string?)root.Attribute("schemaVersion");
             int version;
             if (!int.TryParse(versionText, NumberStyles.Integer, CultureInfo.InvariantCulture, out version) ||
                 version != ModMenuSettings.CurrentSchemaVersion)
