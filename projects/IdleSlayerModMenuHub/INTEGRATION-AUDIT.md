@@ -4,53 +4,72 @@ Data da revisão: 2026-12-21
 Branch: `fix/hub-build-ci-and-tests`  
 Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/6
 
-## 1. Interface no jogo
+## 1. Interface e API MelonLoader
 
-**Estado no código:** a interface usa `MelonMod.OnGUI()` e Unity IMGUI. O menu possui controles para moedas, Slayer Points, salvar preferências, desativar os estados e minimizar a janela.
+**Estado no código:** o menu usa `MelonMod.OnGUI()` e Unity IMGUI. A referência oficial do MelonLoader descreve `OnGUI` como callback executado a cada evento IMGUI e recomenda usá-lo para desenhar elementos IMGUI.
 
-**Ainda não validado:** compilação do Hub contra as assemblies exatas da instalação do Idle Slayer; carregamento pelo MelonLoader; renderização real; escala, posicionamento e interação em diferentes resoluções.
+**Validação automatizada adicionada:** a CI compila o código do Hub contra um shim local reduzido em `tests/HubCompileStubs/`. Esse build encontra erros de sintaxe, referências internas ausentes e inconsistências com a superfície de API mínima modelada no shim.
 
-**Próximo requisito:** compilar com `IDLESLAYER_PATH` apontando para uma instalação compatível e fazer teste visual controlado, sem alterar dados de progresso.
+**Limite importante:** o shim não é o binário real do MelonLoader nem as assemblies Unity do Idle Slayer. Não prova compatibilidade binária, carregamento do mod, renderização ou comportamento em jogo.
 
-## 2. Multiplicadores
+**Próximo requisito:** compilar contra a instalação-alvo e fazer teste visual controlado, sem alterar dados de progresso.
+
+## 2. Referências do Hub
+
+A revisão removeu referências que não são usadas pelo código atual: HarmonyX, assemblies de jogo e assemblies Il2CppInterop. O protótipo atual só usa diretamente:
+- `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
+
+As referências ao Core independente são mantidas. Se uma futura integração de gameplay passar a utilizar classes do jogo ou Harmony, as referências específicas devem ser adicionadas quando houver código e API comprovados, não antecipadamente.
+
+A documentação oficial do MelonLoader orienta que as assemblies de IL2CPP e Unity sejam referenciadas a partir da pasta gerada pelo loader, após uma primeira execução do jogo com MelonLoader.
+
+## 3. Multiplicadores
 
 O núcleo independente limita valores ao intervalo inclusivo de 2x a 200x e trata NaN, infinitos, entradas inválidas e overflow.
 
 **Limitação funcional:** toggles e sliders atualizam preferências e estado da interface. Eles ainda não alteram os ganhos reais de moedas ou Slayer Points.
 
-**Bloqueio técnico:** não há assemblies da instalação-alvo no CI para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar.
+**Bloqueio técnico:** não há assemblies da instalação-alvo para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar.
 
 **Decisão:** não instalar patches Harmony presumidos, não escrever em campos desconhecidos e não modificar saves. A integração real só deve ser feita após inspeção das assemblies exatas e testes reversíveis.
 
-## 3. Android
+## 4. Android
 
-O projeto Hub referencia assemblies locais de MelonLoader, Unity e IL2CPP e tem alvo .NET 6. Isso não constitui um pacote Android nem prova compatibilidade com o jogo Android.
+O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não foi compilado nem executado em Android. O repositório oficial do MelonLoader lista Android como trabalho em andamento; isso não é confirmação de que esta versão do jogo, arquitetura ou loader específico funcione.
 
-**Decisão:** não declarar a DLL de desktop compatível com Android. Um alvo Android exige confirmar versão do jogo, arquitetura, loader e assemblies correspondentes, além de compilar e testar nesse ambiente.
+**Decisão:** não declarar a DLL de desktop compatível com Android. Um alvo Android exige validar a versão Android do jogo, arquitetura, loader e assemblies correspondentes, além de compilar e testar nesse ambiente.
 
-## 4. CI confirmada
+## 5. CI confirmada
 
-As execuções abaixo terminaram com sucesso:
+As execuções recentes de Core, testes e validação estrutural terminaram com sucesso. No head atual, novas execuções são disparadas quando o projeto, o shim, os scripts ou o workflow mudam.
 
-- [Mod Menu Validation — run 50858994984](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50858994984): validação estrutural, build do Core independente e testes.
-- [Testes do projeto — run 50858995168](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50858995168): build do Core original e execução dos testes.
-- [Mod Menu Validation — run 50859450604](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50859450604): nova validação estrutural, build do Core independente e testes após atualização documental.
-- [Testes do projeto — run 50859450930](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50859450930): nova execução do build e testes após atualização documental.
+A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador.
 
-A suíte contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador.
+**Escopo da CI atual:**
+- compila os Core independentes;
+- executa os 39 testes do runner compartilhado;
+- compila o código do Hub contra o shim local;
+- valida a sintaxe do script Bash, os arquivos obrigatórios e o XML do projeto.
 
-**Escopo do CI:** os workflows não compilam o Hub final contra as DLLs locais do jogo. CI verde não equivale a teste de carregamento, teste visual ou compatibilidade Android.
+**Fora do escopo da CI:** compilar contra as DLLs privadas da instalação do jogo, carregar o mod, testar a interface real, testar a API de ganho ou certificar Android.
 
-## 5. Próximas etapas objetivas
+## 6. Próximas etapas objetivas
 
-1. Obter ambiente de teste com assemblies correspondentes à instalação, sem adicioná-las ao repositório.
-2. Confirmar versões e caminhos de MelonLoader, Unity, IL2CPP e do jogo.
-3. Executar build do Hub com `IDLESLAYER_PATH` configurado.
-4. Corrigir erros de compilação/API observados, sem presumir assinaturas.
-5. Testar carregamento e interface em ambiente de teste.
-6. Só então investigar uma API de ganho e avaliar integração reversível com testes próprios.
-7. Tratar Android como trilha de compatibilidade separada.
+1. Obter ambiente de teste com as assemblies correspondentes à instalação, sem adicioná-las ao repositório.
+2. Executar o script local com `IDLESLAYER_PATH` configurado.
+3. Corrigir eventuais diferenças de API observadas no build real.
+4. Testar carregamento e interface dentro do jogo, sem tocar no save.
+5. Só então investigar uma API de ganho e avaliar integração reversível com testes próprios.
+6. Tratar Android como trilha de compatibilidade separada.
+
+## Fontes técnicas
+
+- MelonLoader Quick Start: https://github.com/LavaGang/MelonWiki/blob/master/docs/modders/quickstart.md
+- MelonLoader source — MelonBase callbacks/logger: https://github.com/LavaGang/MelonLoader/blob/master/MelonLoader/Melons/MelonBase.cs
+- MelonLoader current platform support: https://github.com/LavaGang/MelonLoader
 
 ## Conclusão
 
-O Core independente compila e os workflows atuais estão verdes. O menu e as preferências estão estruturados, mas os multiplicadores ainda não afetam os ganhos do jogo. A compilação integrada do Hub, o funcionamento dentro do jogo e a compatibilidade Android permanecem pendentes de validação prática.
+A CI verifica o Core, os testes, a estrutura e uma compilação do Hub com API shim. O Hub ainda não foi compilado contra os binários reais da instalação. Os controles 2x–200x continuam sendo preferências e UI, não modificadores de ganho. O funcionamento dentro do jogo e a compatibilidade Android permanecem sem comprovação.
