@@ -44,7 +44,7 @@ O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não
 
 ## 5. CI confirmada
 
-As execuções após a modernização das actions também terminaram com sucesso: [Mod Menu Validation — run 50863272903](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863272903) e [Testes do projeto — run 50863298453](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863298453).
+As execuções após a modernização das actions também terminaram com sucesso: [Mod Menu Validation — run 50863537804](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863537804) e [Testes do projeto — run 50863689881](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863689881).
 
 A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador. Na execução confirmada, todos os 39 passaram; os builds do Core e do Hub por shim terminaram com zero avisos e zero erros.
 
