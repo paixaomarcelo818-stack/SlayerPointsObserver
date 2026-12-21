@@ -87,7 +87,7 @@ jobs:
                       node.attrib.get("Include", "")
                       for node in real_group.findall("./Reference")
                   }
-              expected = {"MelonLoader", "UnityEngine.CoreModule", "UnityEngine.IMGUIModule"}
+              expected = {"MelonLoader", "0Harmony", "UnityEngine.CoreModule", "UnityEngine.IMGUIModule"}
               if refs != expected:
                   errors.append(
                       "Real Hub references should match the APIs currently used: "
