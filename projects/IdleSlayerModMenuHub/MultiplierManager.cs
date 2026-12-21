@@ -1,3 +1,5 @@
+using IdleSlayerModMenuCore;
+
 namespace IdleSlayerModMenuHub;
 
 /// <summary>
@@ -33,13 +35,13 @@ public sealed class MultiplierManager
 
     public void SetCoinValue(float value)
     {
-        _config.CoinMultiplier.Value = Math.Clamp(value, 2f, 200f);
+        _config.CoinMultiplier.Value = MultiplierRange.Normalize(value);
         _config.Save();
     }
 
     public void SetSlayerPointsValue(float value)
     {
-        _config.SlayerPointsMultiplier.Value = Math.Clamp(value, 2f, 200f);
+        _config.SlayerPointsMultiplier.Value = MultiplierRange.Normalize(value);
         _config.Save();
     }
 
