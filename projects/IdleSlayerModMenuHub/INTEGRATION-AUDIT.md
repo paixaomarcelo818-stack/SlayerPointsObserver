@@ -44,16 +44,18 @@ O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não
 
 ## 5. CI confirmada
 
-As execuções confirmadas antes da modernização das actions terminaram com sucesso. Depois da atualização para `actions/checkout@v7` e `actions/setup-dotnet@v6`, os workflows devem ser reexecutados para confirmar a nova cadeia de execução.
+As execuções após a modernização das actions também terminaram com sucesso: [Mod Menu Validation — run 50863272903](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863272903) e [Testes do projeto — run 50863298453](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863298453).
 
-A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador.
+A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador. Na execução confirmada, todos os 39 passaram; os builds do Core e do Hub por shim terminaram com zero avisos e zero erros.
 
 **Escopo da CI atual:**
 - compila os Core independentes;
 - executa os 39 testes do runner compartilhado;
 - compila o código do Hub contra o shim local;
 - valida a sintaxe dos scripts Bash e PowerShell, os arquivos obrigatórios e o XML do projeto;
-- usa permissões mínimas `contents: read`, limites de tempo por job e falha de build quando há avisos (`--warnaserror`).
+- usa `actions/checkout@v7` e `actions/setup-dotnet@v6`;
+- usa permissões mínimas `contents: read`, limites de tempo por job e falha de build quando há avisos (`--warnaserror`);
+- executa o workflow de testes em `push` e `pull_request`.
 
 **Fora do escopo da CI:** compilar contra as DLLs privadas da instalação do jogo, carregar o mod, testar a interface real, testar a API de ganho ou certificar Android. A compilação do Hub na CI continua usando um shim local.
 
