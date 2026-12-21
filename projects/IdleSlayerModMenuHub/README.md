@@ -1,27 +1,35 @@
-# IdleSlayerModMenuHub — integração experimental
+# IdleSlayerModMenuHub — protótipo experimental
 
-Este diretório mantém o protótipo do menu separado do projeto SlayerPointsObserver.
+O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitetura agora separa as regras puras de configuração da camada que depende de MelonLoader e Unity.
 
-## Estado real
+## Componentes
 
-- Configuração persistente: implementada via MelonPreferences; ainda precisa de teste no ambiente-alvo.
-- Interface: protótipo Unity OnGUI ligado ao ciclo de vida do MelonMod, com controles de 2x a 200x, salvar e minimizar. A compilação e exibição no jogo ainda não foram verificadas.
-- Multiplicador de moedas: **não implementado**. O controle registra a preferência, mas não altera os ganhos.
-- Slayer Points: **não implementado**. O controle registra a preferência, mas não altera os ganhos.
-- Descoberta de métodos: somente reflexão de leitura para diagnóstico; nenhum patch de gameplay é aplicado.
-- SaveManager: backup não integrado; o protótipo não modifica saves do jogo.
+- `IdleSlayerModMenuHub/`: integração experimental com MelonLoader, preferências e interface Unity OnGUI.
+- `IdleSlayerModMenuCore/`: biblioteca independente do jogo com as regras de validação dos multiplicadores.
+- `tests/IdleSlayerModMenuCore.Tests/`: testes automatizados sem dependência das DLLs privadas do jogo.
+- `.github/workflows/modmenu-static-check.yml`: CI para compilar o núcleo independente, executar os testes e validar a estrutura do projeto.
 
-## Requisitos a confirmar
+## Estado funcional
 
-- Versão exata do Idle Slayer e arquitetura IL2CPP.
-- Versão instalada do MelonLoader.
-- Assemblies reais do jogo e APIs disponíveis para UnityEngine GUI.
-- Assinaturas reais dos métodos de moedas e Slayer Points.
+- Preferências persistentes via MelonPreferences: implementadas, ainda sem validação na instalação real.
+- Controles de moedas e Slayer Points entre 2x e 200x: interface e armazenamento de valores implementados.
+- Salvar, minimizar e desativar todas as opções: controles implementados.
+- Regras puras de faixa: implementadas e cobertas por testes automatizados.
+- Multiplicadores que alteram ganhos reais: **não implementados**. Marcar os controles não muda os ganhos do jogo.
+- Descoberta de métodos: somente reflexão de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
+- Integração com SaveManager: não implementada; o protótipo não deve escrever no save.
 
-## Segurança e limitações
+## Limites de compatibilidade
 
-Faça testes somente em uma cópia/backup do save. Este protótipo não deve ser tratado como funcional no jogo até passar por compilação e teste de integração. Os rótulos dos controles indicam explicitamente que a aplicação dos multiplicadores está pendente.
+A CI consegue compilar e testar o núcleo independente, mas não consegue compilar a DLL final do mod sem as assemblies da instalação real. A integração MelonLoader/Unity e o desenho OnGUI ainda precisam ser verificados no alvo.
 
-## Compilação
+O projeto de mod usa referências locais configuradas por `IdleSlayerPath`. É necessário confirmar a versão instalada do Idle Slayer, a versão do MelonLoader, a arquitetura IL2CPP e as assemblies disponíveis. Uma DLL para PC/MelonLoader não se torna automaticamente compatível com Android.
 
-O projeto depende dos assemblies locais do jogo. Configure `IdleSlayerPath` para a instalação que contém `MelonLoader/Il2CppAssemblies`. As referências e versões do pacote devem ser ajustadas à instalação real; não há garantia de compatibilidade apenas pelo número de versão declarado.
+## Próximas etapas técnicas
+
+1. Confirmar a execução da CI do núcleo independente.
+2. Obter um ambiente de teste legítimo com as assemblies correspondentes à instalação.
+3. Validar inicialização e interface sem tocar no save.
+4. Somente depois de conhecer as APIs reais, avaliar uma integração de gameplay documentada e reversível.
+
+Não considerar o protótipo pronto para uso no jogo até passar por compilação e teste de integração no ambiente-alvo.
