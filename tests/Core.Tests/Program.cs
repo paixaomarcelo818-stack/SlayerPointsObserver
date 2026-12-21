@@ -578,7 +578,7 @@ namespace SlayerPoints.Tests
                 var originalXml = SettingsXmlCodec.Serialize(new ModMenuSettings());
                 var extendedXml = originalXml.Replace(
                     "<IdleSlayerModMenuSettings ",
-                    "<IdleSlayerModMenuSettings futureFlag=\\"keep-attribute\\" ");
+                    "<IdleSlayerModMenuSettings futureFlag=\"keep-attribute\" ");
 
                 ModMenuSettings loaded;
                 string error;
@@ -593,7 +593,7 @@ namespace SlayerPoints.Tests
                     "Copy deveria clonar profundamente os atributos XML.");
 
                 var roundTripped = SettingsXmlCodec.Serialize(copied);
-                Assert(roundTripped.Contains("futureFlag=\\"keep-attribute\\""),
+                Assert(roundTripped.Contains("futureFlag=\"keep-attribute\""),
                     "O atributo desconhecido não foi preservado na serialização.");
             });
 
