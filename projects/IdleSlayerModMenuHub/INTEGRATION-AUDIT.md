@@ -38,9 +38,9 @@ O núcleo independente limita valores ao intervalo inclusivo de 2x a 200x e trat
 
 ## 4. Android
 
-O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não foi compilado nem executado em Android. O repositório oficial do MelonLoader lista Android como trabalho em andamento; isso não é confirmação de que esta versão do jogo, arquitetura ou loader específico funcione.
+O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não foi compilado nem executado em Android. Na matriz oficial consultada nesta revisão, o MelonLoader lista Android ARM64 como **WIP (trabalho em andamento)** e Android x86/x64 como não compatível. Isso não confirma que a versão Android do Idle Slayer possa carregar este mod. A documentação de criação de mods do Idle Slayer descreve um fluxo baseado em .NET 6, instalação do jogo e MelonLoader ou Mod Manager, sem comprovar suporte Android.
 
-**Decisão:** não declarar a DLL de desktop compatível com Android. Um alvo Android exige validar a versão Android do jogo, arquitetura, loader e assemblies correspondentes, além de compilar e testar nesse ambiente.
+**Decisão:** não declarar a DLL deste Hub compatível com Android. Um alvo Android exige um loader Android funcional para esta versão do jogo, assemblies correspondentes e testes reais de carregamento/interface. Referências: https://github.com/LavaGang/MelonLoader/ e https://idleslayermoddinghub.co.uk/creating-mods.
 
 ## 5. CI confirmada
 
