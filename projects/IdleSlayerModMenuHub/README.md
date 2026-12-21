@@ -6,7 +6,7 @@ O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitet
 
 - `IdleSlayerModMenuHub/`: integração experimental com MelonLoader, preferências e interface Unity IMGUI/OnGUI.
 - `IdleSlayerModMenuCore/`: biblioteca independente do jogo com regras de faixa e aplicação de multiplicadores.
-- `tests/IdleSlayerModMenuCore.Tests/`: testes automatizados sem dependência das DLLs privadas do jogo.
+- `tests/Core.Tests/`: runner de testes sem dependência das DLLs privadas do jogo; cobre o Core original e as regras de multiplicadores.
 - `.github/workflows/modmenu-static-check.yml`: CI para compilar o núcleo, executar os testes e validar o contrato estático do projeto.
 
 ## Regras numéricas
@@ -24,10 +24,10 @@ Essas são regras de proteção do núcleo matemático. Não significam que os g
 
 ## Estado funcional
 
-- Preferências persistentes via MelonPreferences: implementadas, ainda sem validação na instalação real.
-- Controles de moedas e Slayer Points entre 2x e 200x: interface e armazenamento de valores implementados.
-- Salvar, minimizar e desativar todas as opções: controles implementados.
-- Regras puras de faixa/aplicação: implementadas e cobertas por testes automatizados.
+- Preferências persistentes via MelonPreferences: implementação presente no código; validação na instalação real ainda pendente.
+- Controles de moedas e Slayer Points entre 2x e 200x: interface e armazenamento de valores presentes no protótipo.
+- Salvar, minimizar e desativar todas as opções: controles presentes no código.
+- Regras puras de faixa/aplicação: implementadas no Core e cobertas por casos no runner de testes.
 - Callback `MelonMod.OnGUI()`: corresponde ao callback IMGUI documentado pelo MelonLoader; isso valida a escolha da API, não comprova a renderização no Idle Slayer.
 - Multiplicadores que alteram ganhos reais: **não implementados**. Marcar os controles não muda os ganhos do jogo.
 - Descoberta de métodos: somente reflexão de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
@@ -35,7 +35,22 @@ Essas são regras de proteção do núcleo matemático. Não significam que os g
 
 ## Validação automatizada
 
-O teste independente atual cobre 20 cenários, incluindo limites, NaN, infinitos, bases inválidas e overflow. O GitHub Actions executou com sucesso a compilação do núcleo e os testes na branch `fix/multiplier-numeric-robustness`. Isso não equivale a teste de integração dentro do jogo.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém 29 casos: 18 casos existentes para `ObservationLog` e `DiagnosticReport`, mais 11 casos para `MultiplierRange`. O projeto de testes referencia tanto `src/Core` quanto `projects/IdleSlayerModMenuCore`.
+
+O workflow foi atualizado para executar esse runner e para acompanhar alterações em `tests/Core.Tests/**`. A execução do workflow nesta branch ainda precisa ser confirmada após o push. A CI não compila a DLL final do mod nem realiza teste de integração dentro do jogo.
+
+## Compilação do Hub
+
+O projeto Hub continua direcionado a `net6.0` e referencia o Core do mod menu, que direciona a `netstandard2.0`. O caminho da instalação do jogo não fica mais fixado no projeto: defina a variável de ambiente `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath` com o diretório da instalação.
+
+Exemplo em um ambiente shell:
+
+```bash
+export IDLESLAYER_PATH="/caminho/para/Idle Slayer"
+dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release
+```
+
+A compilação do Hub exige as assemblies reais do MelonLoader, Unity e Idle Slayer nesse diretório. O runner público da CI não recebe essas DLLs e, portanto, não valida a compilação final do mod.
 
 ## Os três pontos ainda pendentes
 
@@ -53,7 +68,7 @@ O projeto atual é uma integração MelonLoader/Unity configurada para assemblie
 
 ## Limites de compatibilidade
 
-A CI consegue compilar e testar o núcleo independente, mas não compila a DLL final do mod sem as assemblies da instalação real. É necessário confirmar a versão instalada do Idle Slayer, a versão do MelonLoader, a arquitetura IL2CPP e as assemblies disponíveis.
+A CI consegue compilar e testar os núcleos independentes, mas não compila a DLL final do mod sem as assemblies da instalação real. É necessário confirmar a versão instalada do Idle Slayer, a versão do MelonLoader, a arquitetura IL2CPP e as assemblies disponíveis.
 
 ## Próximas etapas técnicas
 
