@@ -1,5 +1,6 @@
 using System;
 using SlayerPoints.Core;
+using IdleSlayerModMenuCore;
 
 namespace SlayerPoints.Tests
 {
@@ -178,6 +179,72 @@ namespace SlayerPoints.Tests
                 log.Add("D");
                 Assert(log.Count == 3, "Contagem incorreta.");
                 Assert(!log.Dump().Contains("A"), "Entrada antiga permaneceu.");
+            });
+
+            // MultiplierRange: regras puras do mod menu (2x a 200x).
+            Test("Normalize negativo retorna mínimo", () =>
+            {
+                Assert(MultiplierRange.Normalize(-10f) == MultiplierRange.Minimum,
+                    "Negativo deveria retornar 2x.");
+            });
+
+            Test("Normalize zero retorna mínimo", () =>
+            {
+                Assert(MultiplierRange.Normalize(0f) == MultiplierRange.Minimum,
+                    "Zero deveria retornar 2x.");
+            });
+
+            Test("Normalize acima do máximo retorna máximo", () =>
+            {
+                Assert(MultiplierRange.Normalize(250f) == MultiplierRange.Maximum,
+                    "Valor acima de 200 deveria retornar 200x.");
+            });
+
+            Test("Normalize NaN retorna mínimo", () =>
+            {
+                Assert(MultiplierRange.Normalize(float.NaN) == MultiplierRange.Minimum,
+                    "NaN deveria retornar 2x.");
+            });
+
+            Test("IsValid rejeita negativo", () =>
+            {
+                Assert(!MultiplierRange.IsValid(-1f), "Negativo deveria ser inválido.");
+            });
+
+            Test("IsValid rejeita abaixo do mínimo", () =>
+            {
+                Assert(!MultiplierRange.IsValid(1.99f), "Valor abaixo de 2 deveria ser inválido.");
+            });
+
+            Test("IsValid aceita limites", () =>
+            {
+                Assert(MultiplierRange.IsValid(2f), "2 deveria ser válido.");
+                Assert(MultiplierRange.IsValid(200f), "200 deveria ser válido.");
+            });
+
+            Test("Apply com NaN no multiplicador usa mínimo", () =>
+            {
+                Assert(MultiplierRange.Apply(100f, float.NaN) == 200f,
+                    "Apply(100, NaN) deveria ser 100 * 2 = 200.");
+            });
+
+            Test("Apply com infinito positivo no multiplicador usa máximo", () =>
+            {
+                var result = MultiplierRange.Apply(100f, float.PositiveInfinity);
+                Assert(result == 20000f,
+                    "Apply(100, +Inf) deveria ser 100 * 200 = 20000.");
+            });
+
+            Test("Apply com base negativa retorna zero", () =>
+            {
+                Assert(MultiplierRange.Apply(-10f, 2f) == 0f,
+                    "Base negativa deveria retornar zero.");
+            });
+
+            Test("Apply com base zero retorna zero", () =>
+            {
+                Assert(MultiplierRange.Apply(0f, 2f) == 0f,
+                    "Base zero deveria retornar zero.");
             });
 
             Console.WriteLine("");
