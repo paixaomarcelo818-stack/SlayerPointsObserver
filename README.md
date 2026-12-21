@@ -7,7 +7,7 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 - `src/Core/`: núcleo independente de diagnóstico.
 - `tests/Core.Tests/`: runner de testes sem dependência das DLLs privadas do jogo.
 - `tests/HubCompileStubs/`: shim mínimo de API usado para compilar o código do Hub na CI sem redistribuir assemblies do jogo.
-- `projects/IdleSlayerModMenuCore/`: regras numéricas independentes para o protótipo do menu.
+- `projects/IdleSlayerModMenuCore/`: regras numéricas, contratos de plataforma e persistência XML independente de framework para o protótipo do menu.
 - `projects/IdleSlayerModMenuHub/`: protótipo de interface Unity IMGUI/MelonLoader, preferências e integração ainda não validada.
 - `scripts/`: verificadores e atalhos para o build local do Hub.
 - `.github/workflows/`: automações de build, testes e validação estrutural. As actions usam versões atuais, permissões mínimas de leitura e limites de tempo por job.
@@ -17,6 +17,7 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 - Core original e Core do protótipo: compilação automatizada confirmada.
 - Runner de testes: 45 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
+- Persistência compartilhada: contrato `ISettingsStore`, armazenamento de arquivo XML, codec versionado e repositório com recuperação para padrões em arquivo ausente/corrompido; o Hub liga o contrato às preferências do MelonLoader.
 - Multiplicadores de 2x a 200x: regras matemáticas, preferências e validação implementadas, mas **não alteram os ganhos reais do jogo**.
 - Diagnóstico: preferência de log implementada e testada; a varredura reflexiva inicial é ignorada quando a opção está desativada.
 - Android: compatibilidade não confirmada; a matriz oficial do MelonLoader marca ARM64 como WIP e x86/x64 como não compatíveis. https://github.com/LavaGang/MelonLoader/.
@@ -25,7 +26,7 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 
 ## Arquitetura multiplataforma
 
-A arquitetura compartilhada e o estado real de Windows, Linux e Android estão documentados em [docs/PLATFORM-ARCHITECTURE.md](docs/PLATFORM-ARCHITECTURE.md). Os adaptadores têm diretórios separados em `platforms/`; o núcleo permanece independente de plataforma. **Isso é uma base arquitetural, não suporte funcional já concluído**: Android ainda não possui integração ou APK, Linux não foi validado e Windows aguarda teste contra assemblies reais.
+A arquitetura compartilhada, persistência de configurações e o estado real de Windows, Linux e Android estão documentados em [docs/PLATFORM-ARCHITECTURE.md](docs/PLATFORM-ARCHITECTURE.md). Os adaptadores têm diretórios separados em `platforms/`; o núcleo permanece independente de plataforma. **Isso é uma base arquitetural, não suporte funcional já concluído**: Android ainda não possui integração ou APK, Linux não foi validado e Windows aguarda teste contra assemblies reais.
 
 ## Build e testes independentes
 
