@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", "0.1.0", "paixaomarcelo818-stack")]
+[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", "0.2.0", "paixaomarcelo818-stack")]
 [assembly: MelonGame("Pablo Leban", "Idle Slayer")]
 
 namespace IdleSlayerModMenuHub;
@@ -11,6 +11,7 @@ public sealed class ModMenuHub : MelonMod
     private Diagnostics? _diagnostics;
     private MultiplierManager? _multipliers;
     private FeatureManager? _features;
+    private MenuUI? _menu;
 
     public override void OnInitializeMelon()
     {
@@ -18,16 +19,28 @@ public sealed class ModMenuHub : MelonMod
         _config = new ConfigManager("IdleSlayerModMenuHub");
         _multipliers = new MultiplierManager(_config, _diagnostics);
         _features = new FeatureManager(_config, _multipliers);
+        _menu = new MenuUI(_config, _features);
 
-        _diagnostics.Info("Protótipo carregado. Nenhum ganho do jogo foi alterado.");
-        var coinCandidates = GameIntegration.FindCandidateMethods("AddCoins");
-        _diagnostics.Info($"Candidatos AddCoins encontrados: {coinCandidates.Count}");
-        foreach (var candidate in coinCandidates.Take(20))
-            _diagnostics.Info(candidate);
+        _diagnostics.Info("Protótipo carregado. A interface está disponível; ganhos do jogo não são alterados.");
+        LogCandidates("AddCoins");
+        LogCandidates("AddSouls");
+    }
 
-        var soulsCandidates = GameIntegration.FindCandidateMethods("AddSouls");
-        _diagnostics.Info($"Candidatos AddSouls encontrados: {soulsCandidates.Count}");
-        foreach (var candidate in soulsCandidates.Take(20))
-            _diagnostics.Info(candidate);
+    public override void OnGUI()
+    {
+        _menu?.Draw();
+    }
+
+    public override void OnApplicationQuit()
+    {
+        _config?.Save();
+    }
+
+    private void LogCandidates(string methodName)
+    {
+        var candidates = GameIntegration.FindCandidateMethods(methodName);
+        _diagnostics?.Info($"Candidatos {methodName} encontrados: {candidates.Count}");
+        foreach (var candidate in candidates.Take(20))
+            _diagnostics?.Info(candidate);
     }
 }
