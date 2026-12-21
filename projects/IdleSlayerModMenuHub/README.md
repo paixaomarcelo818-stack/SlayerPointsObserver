@@ -27,7 +27,7 @@ Essas são regras de proteção do núcleo matemático. Não significam que os g
 - Preferências persistentes via MelonPreferences: implementação presente no código; validação na instalação real ainda pendente.
 - Controles de moedas e Slayer Points entre 2x e 200x: interface e armazenamento de valores presentes no protótipo.
 - Salvar, minimizar e desativar todas as opções: controles presentes no código.
-- Regras puras de faixa/aplicação: implementadas no Core e cobertas por casos no runner de testes.
+- Regras puras de faixa/aplicação: implementadas no Core e cobertas por 21 casos no runner de testes.
 - Callback `MelonMod.OnGUI()`: corresponde ao callback IMGUI documentado pelo MelonLoader; isso valida a escolha da API, não comprova a renderização no Idle Slayer.
 - Multiplicadores que alteram ganhos reais: **não implementados**. Marcar os controles não muda os ganhos do jogo.
 - Descoberta de métodos: somente reflexão de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
@@ -35,13 +35,13 @@ Essas são regras de proteção do núcleo matemático. Não significam que os g
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém 29 casos: 18 casos existentes para `ObservationLog` e `DiagnosticReport`, mais 11 casos para `MultiplierRange`. O projeto de testes referencia tanto `src/Core` quanto `projects/IdleSlayerModMenuCore`.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém 39 casos: 18 casos existentes para `ObservationLog` e `DiagnosticReport`, mais 21 casos para `MultiplierRange`. O projeto de testes referencia tanto `src/Core` quanto `projects/IdleSlayerModMenuCore`.
 
-O workflow foi atualizado para executar esse runner e para acompanhar alterações em `tests/Core.Tests/**`. A execução do workflow nesta branch ainda precisa ser confirmada após o push. A CI não compila a DLL final do mod nem realiza teste de integração dentro do jogo.
+O workflow executou com sucesso no commit `a52f2e1` (execução #26): compilação do Core independente, execução dos 29 testes então existentes e validação estática da estrutura passaram. Novos casos de borda foram adicionados depois desse commit; a execução atualizada ainda precisa ser confirmada. A CI não compila a DLL final do mod nem realiza teste de integração dentro do jogo.
 
 ## Compilação do Hub
 
-O projeto Hub continua direcionado a `net6.0` e referencia o Core do mod menu, que direciona a `netstandard2.0`. O caminho da instalação do jogo não fica mais fixado no projeto: defina a variável de ambiente `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath` com o diretório da instalação.
+O projeto Hub continua direcionado a `net6.0` e referencia o Core do mod menu, que direciona a `netstandard2.0`. O caminho da instalação do jogo não fica mais fixado no projeto: defina a variável de ambiente `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath` com o diretório da instalação. Os sliders atualizam o valor em memória; use `SALVAR` para persistir as alterações, ou feche o jogo normalmente para acionar o salvamento no encerramento.
 
 Exemplo em um ambiente shell:
 
