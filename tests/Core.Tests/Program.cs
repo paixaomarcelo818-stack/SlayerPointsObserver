@@ -423,6 +423,72 @@ namespace SlayerPoints.Tests
                     "O status de Slayer Points deve informar a API pendente.");
             });
 
+            // Contratos multiplataforma compartilhados.
+            Test("Settings normaliza multiplicadores fora da faixa", () =>
+            {
+                var settings = new ModMenuSettings
+                {
+                    CoinMultiplier = -20f,
+                    SlayerPointsMultiplier = 999f
+                };
+                settings.Normalize();
+                Assert(settings.CoinMultiplier == MultiplierRange.Minimum,
+                    "Moedas deveriam ser limitadas ao mínimo.");
+                Assert(settings.SlayerPointsMultiplier == MultiplierRange.Maximum,
+                    "Slayer Points deveriam ser limitados ao máximo.");
+                Assert(settings.SchemaVersion == ModMenuSettings.CurrentSchemaVersion,
+                    "Versão do esquema incorreta.");
+            });
+
+            Test("Settings normaliza NaN e infinitos", () =>
+            {
+                var settings = new ModMenuSettings
+                {
+                    CoinMultiplier = float.NaN,
+                    SlayerPointsMultiplier = float.PositiveInfinity
+                };
+                settings.Normalize();
+                Assert(settings.CoinMultiplier == MultiplierRange.Minimum,
+                    "NaN deveria usar o mínimo.");
+                Assert(settings.SlayerPointsMultiplier == MultiplierRange.Maximum,
+                    "Infinito positivo deveria usar o máximo.");
+            });
+
+            Test("Settings Copy cria cópia independente", () =>
+            {
+                var original = new ModMenuSettings
+                {
+                    CoinMultiplierEnabled = true,
+                    CoinMultiplier = 42f,
+                    DiagnosticsEnabled = false
+                };
+                var copy = original.Copy();
+                copy.CoinMultiplier = 88f;
+                copy.CoinMultiplierEnabled = false;
+                Assert(original.CoinMultiplier == 42f,
+                    "Alterar a cópia não deveria alterar o original.");
+                Assert(original.CoinMultiplierEnabled,
+                    "Estado original foi alterado.");
+                Assert(!copy.DiagnosticsEnabled,
+                    "A cópia deveria preservar diagnóstico desativado.");
+            });
+
+            Test("Capabilities limpa texto e não presume integração verificada", () =>
+            {
+                var capabilities = new PlatformCapabilities(
+                    PlatformTarget.AndroidArm64,
+                    " Android\\n ARM64 ",
+                    "arm64-v8a",
+                    "",
+                    GameIntegrationStatus.DetectionOnly);
+                Assert(capabilities.PlatformName == "Android  ARM64",
+                    "Nome da plataforma não foi sanitizado.");
+                Assert(capabilities.GameVersion == "Não detectada",
+                    "Versão vazia deveria usar fallback.");
+                Assert(!capabilities.CanModifyGame,
+                    "DetectionOnly não pode declarar modificação verificada.");
+            });
+
             Console.WriteLine("");
             Console.WriteLine("RESULTADO: " + _pass + " passaram; " +
                               _fail + " falharam.");
