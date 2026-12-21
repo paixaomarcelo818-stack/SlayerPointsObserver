@@ -6,6 +6,7 @@ on:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
       - 'tests/Core.Tests/**'
+      - 'tests/HubCompileStubs/**'
       - 'scripts/**'
       - '.github/workflows/modmenu-static-check.yml'
   pull_request:
@@ -13,22 +14,25 @@ on:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
       - 'tests/Core.Tests/**'
+      - 'tests/HubCompileStubs/**'
       - 'scripts/**'
       - '.github/workflows/modmenu-static-check.yml'
   workflow_dispatch:
 
 jobs:
-  core-tests:
-    name: Build independent core and run tests
+  build-and-test:
+    name: Build Core, test rules, and compile Hub contract
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install .NET 8
+      - name: Install .NET 6 and 8 SDKs
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            6.0.x
+            8.0.x
 
       - name: Build platform-independent core
         run: dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj --configuration Release
@@ -36,8 +40,11 @@ jobs:
       - name: Run core and multiplier rule tests
         run: dotnet run --project tests/Core.Tests/Core.Tests.csproj --configuration Release
 
+      - name: Compile Hub against documented API shim
+        run: dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj --configuration Release -p:UseHubCompileStubs=true
+
   static-contract:
-    name: Validate mod project structure
+    name: Validate project structure and local build helpers
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -66,21 +73,40 @@ jobs:
               tree = ET.parse(project)
               if tree.findtext(".//TargetFramework") != "net6.0":
                   errors.append("Mod project must target net6.0.")
-              refs = {node.attrib.get("Include", "") for node in tree.findall(".//Reference")}
-              expected = {
-                  "MelonLoader", "Il2Cppmscorlib", "Assembly-CSharp",
-                  "UnityEngine.CoreModule", "UnityEngine.IMGUIModule",
-                  "Il2CppInterop.Runtime", "Il2CppInterop.Common",
+
+              real_group = next(
+                  (group for group in tree.findall("./ItemGroup")
+                   if group.get("Condition") == "'$(UseHubCompileStubs)' != 'true'"),
+                  None,
+              )
+              refs = set()
+              if real_group is None:
+                  errors.append("Missing conditional real-game reference group.")
+              else:
+                  refs = {
+                      node.attrib.get("Include", "")
+                      for node in real_group.findall("./Reference")
+                  }
+              expected = {"MelonLoader", "UnityEngine.CoreModule", "UnityEngine.IMGUIModule"}
+              if refs != expected:
+                  errors.append(
+                      "Real Hub references should match the APIs currently used: "
+                      + ", ".join(sorted(expected))
+                  )
+
+              project_refs = {
+                  node.attrib.get("Include", "")
+                  for node in tree.findall(".//ProjectReference")
               }
-              missing = sorted(expected - refs)
-              if missing:
-                  errors.append("Missing game references: " + ", ".join(missing))
-              project_refs = [node.attrib.get("Include", "") for node in tree.findall(".//ProjectReference")]
-              if "../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" not in project_refs:
-                  errors.append("Missing platform-independent core project reference.")
-              idle_slayer_path = tree.findtext(".//IdleSlayerPath")
-              if idle_slayer_path != "$(IDLESLAYER_PATH)":
-                  errors.append("IdleSlayerPath must be configurable through IDLESLAYER_PATH.")
+              required_refs = {
+                  "../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj",
+                  "../../tests/HubCompileStubs/HubCompileStubs.csproj",
+              }
+              if not required_refs.issubset(project_refs):
+                  errors.append("Missing Core or compile-shim project reference.")
+
+              if tree.findtext(".//IdleSlayerPath") != "$(IDLESLAYER_PATH)":
+                  errors.append("IdleSlayerPath must default to IDLESLAYER_PATH.")
           except (OSError, ET.ParseError) as exc:
               errors.append(f"Invalid or missing project XML: {exc}")
 
@@ -88,17 +114,18 @@ jobs:
               if not (root / name).is_file():
                   errors.append(f"Missing file: {root / name}")
 
-          if errors:
-              print("\n".join(errors))
-              sys.exit(1)
-
-          for script in ["scripts/build-idle-slayer-modmenu.ps1", "scripts/build-idle-slayer-modmenu.sh"]:
-              if not pathlib.Path(script).is_file():
-                  errors.append(f"Missing build helper: {script}")
+          for path in [
+              "scripts/build-idle-slayer-modmenu.ps1",
+              "scripts/build-idle-slayer-modmenu.sh",
+              "tests/HubCompileStubs/HubCompileStubs.csproj",
+              "tests/HubCompileStubs/ApiStubs.cs",
+          ]:
+              if not pathlib.Path(path).is_file():
+                  errors.append(f"Missing validation/build file: {path}")
 
           if errors:
               print("\n".join(errors))
               sys.exit(1)
 
           print("Static project contract passed.")
-          print("The MelonLoader mod itself is not compiled here because game assemblies are not available on this runner.")
+          print("The Hub compile uses local API shims; it is not a substitute for a build against the installed game assemblies.")
