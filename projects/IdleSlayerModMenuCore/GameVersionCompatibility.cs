@@ -164,10 +164,12 @@ public sealed class GameVersionCompatibilityService
     internal static bool TryNormalizeVersion(string? value, out string normalized)
     {
         normalized = string.Empty;
-        if (string.IsNullOrWhiteSpace(value))
+        if (value == null)
             return false;
 
         var candidate = value.Trim();
+        if (candidate.Length == 0)
+            return false;
         if (candidate.StartsWith("v", StringComparison.OrdinalIgnoreCase))
             candidate = candidate.Substring(1);
 
