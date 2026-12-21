@@ -16,16 +16,17 @@ namespace MelonLoader
 
     public abstract class MelonMod
     {
-        public MelonLogger.Instance LoggerInstance { get; } = new();
+        public MelonLogger.Instance LoggerInstance { get; internal set; } = new("CompileShim");
         public virtual void OnInitializeMelon() { }
         public virtual void OnGUI() { }
         public virtual void OnApplicationQuit() { }
     }
 
-    public static class MelonLogger
+    public class MelonLogger
     {
         public sealed class Instance
         {
+            public Instance(string name) { }
             public void Msg(string message) { }
             public void Warning(string message) { }
         }
