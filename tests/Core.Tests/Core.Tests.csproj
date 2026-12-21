@@ -10,5 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Core/Core.csproj" />
     <ProjectReference Include="../../projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" />
+    <ProjectReference Include="../../projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj" AdditionalProperties="UseHubCompileStubs=true" />
   </ItemGroup>
 </Project>
