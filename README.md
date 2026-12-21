@@ -1,5 +1,7 @@
 # SlayerPointsObserver
 
+**Versão-alvo informada para a integração experimental:** Idle Slayer **7.4.4**. Ainda é necessário confirmar as assemblies dessa instalação antes de implementar ou declarar compatibilidade com APIs de gameplay.
+
 Projeto experimental de diagnóstico e observação para Idle Slayer. O repositório mantém o núcleo de diagnóstico separado do protótipo experimental de menu.
 
 ## Estrutura
