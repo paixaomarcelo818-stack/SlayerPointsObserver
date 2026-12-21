@@ -15,14 +15,14 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 ## Estado atual
 
 - Core original e Core do protótipo: compilação automatizada confirmada.
-- Runner de testes: 45 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
+- Runner de testes: 57 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Persistência compartilhada: contrato `ISettingsStore`, armazenamento de arquivo XML, codec versionado e repositório com recuperação para padrões em arquivo ausente/corrompido; o Hub liga o contrato às preferências do MelonLoader.
 - Multiplicadores de 2x a 200x: regras matemáticas, preferências e validação implementadas, mas **não alteram os ganhos reais do jogo**.
 - Diagnóstico: preferência de log implementada e testada; a varredura reflexiva inicial é ignorada quando a opção está desativada.
 - Android: compatibilidade não confirmada; a matriz oficial do MelonLoader marca ARM64 como WIP e x86/x64 como não compatíveis. https://github.com/LavaGang/MelonLoader/.
 
-**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) passou com 45 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
+**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) passou com 57 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
 
 ## Arquitetura multiplataforma
 
