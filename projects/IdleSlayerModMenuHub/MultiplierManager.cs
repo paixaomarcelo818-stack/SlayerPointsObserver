@@ -36,13 +36,11 @@ public sealed class MultiplierManager
     public void SetCoinValue(float value)
     {
         _config.CoinMultiplier.Value = MultiplierRange.Normalize(value);
-        _config.Save();
     }
 
     public void SetSlayerPointsValue(float value)
     {
         _config.SlayerPointsMultiplier.Value = MultiplierRange.Normalize(value);
-        _config.Save();
     }
 
     public void DisableAll()
