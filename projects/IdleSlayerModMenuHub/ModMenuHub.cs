@@ -15,15 +15,22 @@ public sealed class ModMenuHub : MelonMod
 
     public override void OnInitializeMelon()
     {
-        _diagnostics = new Diagnostics(LoggerInstance);
         _config = new ConfigManager("IdleSlayerModMenuHub");
+        _diagnostics = new Diagnostics(LoggerInstance)
+        {
+            Enabled = _config.EnableDiagnostics.Value
+        };
+
         _multipliers = new MultiplierManager(_config, _diagnostics);
-        _features = new FeatureManager(_config, _multipliers);
+        _features = new FeatureManager(_config, _multipliers, _diagnostics);
         _menu = new MenuUI(_config, _features);
 
-        _diagnostics.Info("Protótipo carregado. A interface está disponível; ganhos do jogo não são alterados.");
-        LogCandidates("AddCoins");
-        LogCandidates("AddSouls");
+        if (_diagnostics.Enabled)
+        {
+            _diagnostics.Info("Protótipo carregado. A interface está disponível; ganhos do jogo não são alterados.");
+            LogCandidates("AddCoins");
+            LogCandidates("AddSouls");
+        }
     }
 
     public override void OnGUI()
