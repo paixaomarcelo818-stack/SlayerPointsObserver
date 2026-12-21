@@ -15,12 +15,12 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 ## Estado atual
 
 - Core original e Core do protótipo: compilação automatizada confirmada.
-- Runner de testes: 39 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863298453) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
+- Runner de testes: 39 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863689881) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Multiplicadores de 2x a 200x: regras matemáticas e preferências implementadas, mas **não alteram os ganhos reais do jogo**.
 - Android: compatibilidade não confirmada.
 
-**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863272903) passou com 39 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
+**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863537804) passou com 39 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
 
 ## Build e testes independentes
 
