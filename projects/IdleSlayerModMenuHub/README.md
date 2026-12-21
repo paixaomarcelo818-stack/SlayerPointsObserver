@@ -4,22 +4,23 @@ Este diretório mantém o protótipo do menu separado do projeto SlayerPointsObs
 
 ## Estado real
 
-- Estrutura e configuração: protótipo.
-- Interface OnGUI: protótipo; a ligação do botão do ModHelper precisa ser confirmada na versão instalada do Core.
-- Multiplicador de moedas: **desativado por padrão**. Só deve ser habilitado depois de confirmar a assinatura e o significado dos parâmetros do método de ganho no dump da versão instalada.
-- Slayer Points: **não implementado**. Não há evidência suficiente para escrever em campos presumidos.
-- SaveManager: backup ainda não integrado; não modifica saves do jogo.
+- Configuração persistente: implementada via MelonPreferences; ainda precisa de teste no ambiente-alvo.
+- Interface: protótipo Unity OnGUI ligado ao ciclo de vida do MelonMod, com controles de 2x a 200x, salvar e minimizar. A compilação e exibição no jogo ainda não foram verificadas.
+- Multiplicador de moedas: **não implementado**. O controle registra a preferência, mas não altera os ganhos.
+- Slayer Points: **não implementado**. O controle registra a preferência, mas não altera os ganhos.
+- Descoberta de métodos: somente reflexão de leitura para diagnóstico; nenhum patch de gameplay é aplicado.
+- SaveManager: backup não integrado; o protótipo não modifica saves do jogo.
 
 ## Requisitos a confirmar
 
 - Versão exata do Idle Slayer e arquitetura IL2CPP.
 - Versão instalada do MelonLoader.
-- Assemblies reais do jogo e do Idle Slayer Mods Core.
+- Assemblies reais do jogo e APIs disponíveis para UnityEngine GUI.
 - Assinaturas reais dos métodos de moedas e Slayer Points.
 
-## Segurança
+## Segurança e limitações
 
-Faça testes somente em uma cópia/backup do save. Este protótipo não deve ser tratado como funcional no jogo até passar por compilação e teste de integração.
+Faça testes somente em uma cópia/backup do save. Este protótipo não deve ser tratado como funcional no jogo até passar por compilação e teste de integração. Os rótulos dos controles indicam explicitamente que a aplicação dos multiplicadores está pendente.
 
 ## Compilação
 
