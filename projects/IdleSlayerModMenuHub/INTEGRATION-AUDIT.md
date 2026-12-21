@@ -18,6 +18,7 @@ Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pul
 
 A revisão removeu referências que não são usadas pelo código atual: HarmonyX, assemblies de jogo e assemblies Il2CppInterop. O protótipo atual só usa diretamente:
 - `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/net6/0Harmony.dll` (dependência do loader)
 - `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
 - `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
 
