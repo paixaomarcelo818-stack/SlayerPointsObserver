@@ -41,8 +41,8 @@ O runner `tests/Core.Tests/Core.Tests.csproj` contém **39 casos**: 18 casos exi
 A CI também compila o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. Esse shim permite encontrar erros de sintaxe, ligações internas e incompatibilidades com a superfície mínima documentada que o protótipo utiliza. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
 Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50863272903](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863272903): builds com `--warnaserror`, 39 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50863298453](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863298453): build do Core e 39 testes passaram.
+- **Mod Menu Validation** — [run 50863537804](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863537804): builds com `--warnaserror`, 39 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
+- **Testes do projeto** — [run 50863689881](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863689881): build do Core e 39 testes passaram.
 
 Os workflows usam `actions/checkout@v7` e `actions/setup-dotnet@v6`, permissões mínimas `contents: read`, limites de tempo por job e execução de testes também em pull requests. A CI não executa o jogo nem testa a renderização real do menu.
 
