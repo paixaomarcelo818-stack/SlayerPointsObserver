@@ -171,7 +171,10 @@ public sealed class GameVersionCompatibilityService
         if (candidate.StartsWith("v", StringComparison.OrdinalIgnoreCase))
             candidate = candidate.Substring(1);
 
-        if (!Version.TryParse(candidate, out var parsed) || parsed == null || parsed.Build < 0)
+        if (!Version.TryParse(candidate, out var parsed))
+            return false;
+
+        if (parsed == null || parsed.Build < 0)
             return false;
 
         normalized = parsed.Revision > 0
