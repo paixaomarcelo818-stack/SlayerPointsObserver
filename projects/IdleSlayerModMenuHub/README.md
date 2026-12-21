@@ -50,8 +50,9 @@ A CI não executa o jogo nem testa a renderização real do menu.
 
 O Hub direciona para `net6.0` e referencia o Core do mod menu, que direciona para `netstandard2.0`. O caminho da instalação não fica fixado no projeto. Configure `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath`.
 
-O protótipo usa apenas as seguintes assemblies diretamente:
+O build local referencia o loader, a dependência HarmonyX distribuída com ele e os módulos Unity usados pela interface:
 - `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/net6/0Harmony.dll`
 - `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
 - `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
 
