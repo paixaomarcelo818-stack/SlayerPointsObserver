@@ -23,6 +23,10 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 
 **Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) passou com 45 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
 
+## Arquitetura multiplataforma
+
+A arquitetura compartilhada e o estado real de Windows, Linux e Android estão documentados em [docs/PLATFORM-ARCHITECTURE.md](docs/PLATFORM-ARCHITECTURE.md). Os adaptadores têm diretórios separados em `platforms/`; o núcleo permanece independente de plataforma. **Isso é uma base arquitetural, não suporte funcional já concluído**: Android ainda não possui integração ou APK, Linux não foi validado e Windows aguarda teste contra assemblies reais.
+
 ## Build e testes independentes
 
 Requer .NET SDK 8:
