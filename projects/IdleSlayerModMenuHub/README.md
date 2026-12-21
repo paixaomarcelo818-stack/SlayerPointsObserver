@@ -51,19 +51,21 @@ A CI não compila a DLL final do mod nem executa o jogo.
 
 O Hub direciona para `net6.0` e referencia o Core do mod menu, que direciona para `netstandard2.0`. O caminho da instalação não fica fixado no projeto. Configure `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath`.
 
+Scripts auxiliares que verificam a presença das assemblies obrigatórias antes de chamar o build:
+
 PowerShell:
 
 ```powershell
-$env:IDLESLAYER_PATH = "C:\\caminho\\para\\Idle Slayer"
-dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release
+.\\scripts\\build-idle-slayer-modmenu.ps1 -GamePath "C:\\caminho\\para\\Idle Slayer"
 ```
 
 Bash:
 
 ```bash
-export IDLESLAYER_PATH="/caminho/para/Idle Slayer"
-dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release
+IDLESLAYER_PATH="/caminho/para/Idle Slayer" ./scripts/build-idle-slayer-modmenu.sh
 ```
+
+Também é possível executar `dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release -p:IdleSlayerPath="CAMINHO"` diretamente.
 
 A compilação exige as assemblies reais do MelonLoader, Unity e Idle Slayer nos caminhos esperados pelo projeto:
 - `MelonLoader/net6/MelonLoader.dll`
