@@ -28,9 +28,10 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 Requer .NET SDK 8:
 
 ```bash
-dotnet build src/Core/Core.csproj -c Release
-dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj -c Release
-dotnet run --project tests/Core.Tests/Core.Tests.csproj -c Release
+dotnet build src/Core/Core.csproj -c Release --warnaserror
+dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj -c Release --warnaserror
+dotnet build tests/Core.Tests/Core.Tests.csproj -c Release --warnaserror -p:UseHubCompileStubs=true
+dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj -c Release
 ```
 
 ## Compilação do Hub na instalação local
