@@ -573,6 +573,71 @@ namespace SlayerPoints.Tests
                     "O elemento desconhecido não foi preservado na serialização.");
             });
 
+            Test("Settings XML preserva atributos desconhecidos", () =>
+            {
+                var originalXml = SettingsXmlCodec.Serialize(new ModMenuSettings());
+                var extendedXml = originalXml.Replace(
+                    "<IdleSlayerModMenuSettings ",
+                    "<IdleSlayerModMenuSettings futureFlag=\\"keep-attribute\\" ");
+
+                ModMenuSettings loaded;
+                string error;
+                Assert(SettingsXmlCodec.TryDeserialize(extendedXml, out loaded, out error),
+                    "A leitura do atributo desconhecido falhou: " + error);
+                Assert(loaded.UnknownAttributes.Count == 1,
+                    "O atributo desconhecido não foi armazenado.");
+
+                var copied = loaded.Copy();
+                loaded.UnknownAttributes[0].Value = "changed";
+                Assert(copied.UnknownAttributes[0].Value == "keep-attribute",
+                    "Copy deveria clonar profundamente os atributos XML.");
+
+                var roundTripped = SettingsXmlCodec.Serialize(copied);
+                Assert(roundTripped.Contains("futureFlag=\\"keep-attribute\\""),
+                    "O atributo desconhecido não foi preservado na serialização.");
+            });
+
+            Test("Settings XML rejeita campos conhecidos duplicados", () =>
+            {
+                var xml = SettingsXmlCodec.Serialize(new ModMenuSettings());
+                var duplicate = xml.Replace(
+                    "</IdleSlayerModMenuSettings>",
+                    "<coinMultiplierEnabled>false</coinMultiplierEnabled></IdleSlayerModMenuSettings>");
+
+                ModMenuSettings loaded;
+                string error;
+                Assert(!SettingsXmlCodec.TryDeserialize(duplicate, out loaded, out error),
+                    "Campos conhecidos duplicados deveriam ser rejeitados.");
+                Assert(error.Contains("duplicados"),
+                    "O motivo da rejeição deveria identificar campos duplicados.");
+            });
+
+            Test("FileSettingsStore recupera backup após interrupção", () =>
+            {
+                var directory = Path.Combine(Path.GetTempPath(),
+                    "SlayerPointsObserverTests", Guid.NewGuid().ToString("N"));
+                var path = Path.Combine(directory, "settings.xml");
+                var backupPath = path + ".bak";
+
+                try
+                {
+                    Directory.CreateDirectory(directory);
+                    File.WriteAllText(backupPath, "conteudo-original", new System.Text.UTF8Encoding(false));
+
+                    var store = new FileSettingsStore(path);
+                    string content;
+                    Assert(store.TryRead(out content), "O backup deveria ser recuperado.");
+                    Assert(content == "conteudo-original", "O conteúdo recuperado está incorreto.");
+                    Assert(File.Exists(path), "O arquivo original deveria ser restaurado.");
+                    Assert(!File.Exists(backupPath), "O backup deveria ser consumido na recuperação.");
+                }
+                finally
+                {
+                    if (Directory.Exists(directory))
+                        Directory.Delete(directory, true);
+                }
+            });
+
             Test("SettingsRepository salva e carrega pelo armazenamento", () =>
             {
                 var store = new MemorySettingsStore();
