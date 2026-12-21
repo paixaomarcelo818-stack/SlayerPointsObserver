@@ -29,13 +29,15 @@ public sealed class PlatformCapabilities
         string platformName,
         string architecture,
         string gameVersion,
-        GameIntegrationStatus integrationStatus)
+        GameIntegrationStatus integrationStatus,
+        GameVersionCompatibilityStatus compatibilityStatus = GameVersionCompatibilityStatus.NotDetected)
     {
         Target = target;
         PlatformName = Clean(platformName, "Desconhecida");
         Architecture = Clean(architecture, "Desconhecida");
         GameVersion = Clean(gameVersion, "Não detectada");
         IntegrationStatus = integrationStatus;
+        CompatibilityStatus = compatibilityStatus;
     }
 
     public PlatformTarget Target { get; }
@@ -43,8 +45,11 @@ public sealed class PlatformCapabilities
     public string Architecture { get; }
     public string GameVersion { get; }
     public GameIntegrationStatus IntegrationStatus { get; }
+    public GameVersionCompatibilityStatus CompatibilityStatus { get; }
 
-    public bool CanModifyGame => IntegrationStatus == GameIntegrationStatus.Verified;
+    public bool CanModifyGame =>
+        IntegrationStatus == GameIntegrationStatus.Verified &&
+        CompatibilityStatus == GameVersionCompatibilityStatus.Verified;
 
     private static string Clean(string? value, string fallback)
     {
