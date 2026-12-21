@@ -174,12 +174,13 @@ public sealed class GameVersionCompatibilityService
         if (!Version.TryParse(candidate, out var parsed))
             return false;
 
-        if (parsed == null || parsed.Build < 0)
+        var parsedVersion = parsed!;
+        if (parsedVersion.Build < 0)
             return false;
 
-        normalized = parsed.Revision > 0
-            ? parsed.Major + "." + parsed.Minor + "." + parsed.Build + "." + parsed.Revision
-            : parsed.Major + "." + parsed.Minor + "." + parsed.Build;
+        normalized = parsedVersion.Revision > 0
+            ? parsedVersion.Major + "." + parsedVersion.Minor + "." + parsedVersion.Build + "." + parsedVersion.Revision
+            : parsedVersion.Major + "." + parsedVersion.Minor + "." + parsedVersion.Build;
 
         return true;
     }
