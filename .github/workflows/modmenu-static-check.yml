@@ -41,8 +41,11 @@ jobs:
       - name: Build platform-independent core
         run: dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj --configuration Release --warnaserror
 
-      - name: Run core and multiplier rule tests
-        run: dotnet run --project tests/Core.Tests/Core.Tests.csproj --configuration Release
+      - name: Build shared core and Hub behavior tests
+        run: dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
+
+      - name: Run core and Hub behavior tests
+        run: dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj --configuration Release
 
       - name: Compile Hub against documented API shim
         run: dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
