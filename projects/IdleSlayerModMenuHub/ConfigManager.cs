@@ -1,3 +1,4 @@
+using IdleSlayerModMenuCore;
 using MelonLoader;
 
 namespace IdleSlayerModMenuHub;
@@ -16,17 +17,17 @@ public sealed class ConfigManager
     {
         _category = MelonPreferences.CreateCategory(name);
         EnableCoinMultiplier = _category.CreateEntry("EnableCoinMultiplier", false);
-        CoinMultiplier = _category.CreateEntry("CoinMultiplier", 2f);
+        CoinMultiplier = _category.CreateEntry("CoinMultiplier", MultiplierRange.Minimum);
         EnableSlayerPointsMultiplier = _category.CreateEntry("EnableSlayerPointsMultiplier", false);
-        SlayerPointsMultiplier = _category.CreateEntry("SlayerPointsMultiplier", 2f);
+        SlayerPointsMultiplier = _category.CreateEntry("SlayerPointsMultiplier", MultiplierRange.Minimum);
         EnableDiagnostics = _category.CreateEntry("EnableDiagnostics", true);
         ClampValues();
     }
 
     public void ClampValues()
     {
-        CoinMultiplier.Value = Math.Clamp(CoinMultiplier.Value, 2f, 200f);
-        SlayerPointsMultiplier.Value = Math.Clamp(SlayerPointsMultiplier.Value, 2f, 200f);
+        CoinMultiplier.Value = MultiplierRange.Normalize(CoinMultiplier.Value);
+        SlayerPointsMultiplier.Value = MultiplierRange.Normalize(SlayerPointsMultiplier.Value);
     }
 
     public void Save() => MelonPreferences.Save();
