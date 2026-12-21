@@ -48,6 +48,6 @@ public sealed class MultiplierManager
         _config.EnableCoinMultiplier.Value = false;
         _config.EnableSlayerPointsMultiplier.Value = false;
         _config.Save();
-        _diagnostics.Info("Recursos experimentais desativados.");
+        _diagnostics.Info("Multiplicadores experimentais desativados.");
     }
 }
