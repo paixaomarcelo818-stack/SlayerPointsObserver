@@ -44,7 +44,7 @@ O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não
 
 ## 5. CI confirmada
 
-As execuções recentes de Core, testes e validação estrutural terminaram com sucesso. No head atual, novas execuções são disparadas quando o projeto, o shim, os scripts ou o workflow mudam.
+As execuções confirmadas antes da modernização das actions terminaram com sucesso. Depois da atualização para `actions/checkout@v7` e `actions/setup-dotnet@v6`, os workflows devem ser reexecutados para confirmar a nova cadeia de execução.
 
 A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador.
 
@@ -52,9 +52,10 @@ A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 caso
 - compila os Core independentes;
 - executa os 39 testes do runner compartilhado;
 - compila o código do Hub contra o shim local;
-- valida a sintaxe do script Bash, os arquivos obrigatórios e o XML do projeto.
+- valida a sintaxe dos scripts Bash e PowerShell, os arquivos obrigatórios e o XML do projeto;
+- usa permissões mínimas `contents: read`, limites de tempo por job e falha de build quando há avisos (`--warnaserror`).
 
-**Fora do escopo da CI:** compilar contra as DLLs privadas da instalação do jogo, carregar o mod, testar a interface real, testar a API de ganho ou certificar Android.
+**Fora do escopo da CI:** compilar contra as DLLs privadas da instalação do jogo, carregar o mod, testar a interface real, testar a API de ganho ou certificar Android. A compilação do Hub na CI continua usando um shim local.
 
 ## 6. Próximas etapas objetivas
 
