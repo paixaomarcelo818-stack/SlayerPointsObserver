@@ -78,3 +78,14 @@ Nenhum desses critérios é substituído por um build de shim ou por testes do n
 O repositório recupera valores padrão quando o arquivo está ausente ou inválido e informa o motivo por `LastLoadError`; falhas de gravação são propagadas. A gravação em arquivo usa um temporário e substituição do arquivo anterior. Isso não adiciona dependência externa ao Core.
 
 O campo `CanModifyGame` só retorna verdadeiro quando o adaptador informa `Verified`. Isso é um contrato de segurança, não uma prova automática: somente uma implementação testada no jogo real deve usar esse estado. Nenhuma integração de gameplay Android/Windows/Linux foi declarada pronta por esta alteração.
+
+
+## Compatibilidade por versão do jogo
+
+`projects/IdleSlayerModMenuCore/GameVersionCompatibility.cs` fornece um serviço independente de plataforma e um manifesto explícito. O manifesto inicial registra Idle Slayer 7.4.4 como `KnownTargetUnverified`, porque esse número foi informado como versão-alvo, mas as assemblies correspondentes e a execução real ainda não foram inspecionadas.
+
+Cada adaptador deve fornecer a versão por `IGameVersionProvider`. O Hub ainda não possui um provedor conectado à instalação real; portanto, o estado de execução permanece `NotDetected`. Versões desconhecidas ou malformadas não são aceitas automaticamente. Uma entrada só pode receber `Verified` após validação documentada com assemblies reais e testes no jogo.
+
+`PlatformCapabilities.CanModifyGame` exige tanto `GameIntegrationStatus.Verified` quanto `GameVersionCompatibilityStatus.Verified`. A compilação de CI, os testes do manifesto e a versão-alvo informada não substituem esse processo.
+
+Esta verificação não é um atualizador: ela não consulta releases, não baixa DLLs/APKs e não substitui arquivos. A atualização do próprio Mod Menu continua como trabalho separado.
