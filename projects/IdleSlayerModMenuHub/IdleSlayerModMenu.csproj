@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <IdleSlayerPath Condition="'$(IdleSlayerPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Idle Slayer</IdleSlayerPath>
+    <IdleSlayerPath Condition="'$(IdleSlayerPath)' == ''">$(IDLESLAYER_PATH)</IdleSlayerPath>
   </PropertyGroup>
 
   <ItemGroup>
