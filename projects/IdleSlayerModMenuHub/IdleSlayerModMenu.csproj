@@ -35,4 +35,18 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  <Target Name="ValidateIdleSlayerInstallation"
+          BeforeTargets="ResolveReferences"
+          Condition="'$(UseHubCompileStubs)' != 'true'">
+    <Error Condition="'$(IdleSlayerPath)' == ''"
+           Text="Set IDLESLAYER_PATH or pass -p:IdleSlayerPath to the Idle Slayer installation directory." />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll')"
+           Text="Missing MelonLoader DLL: $(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\net6\0Harmony.dll')"
+           Text="Missing 0Harmony DLL: $(IdleSlayerPath)\MelonLoader\net6\0Harmony.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll')"
+           Text="Missing UnityEngine.CoreModule DLL: $(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.IMGUIModule.dll')"
+           Text="Missing UnityEngine.IMGUIModule DLL: $(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.IMGUIModule.dll" />
+  </Target>
 </Project>
