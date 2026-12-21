@@ -38,6 +38,8 @@ public sealed class FileSettingsStore : ISettingsStore
 
     public bool TryRead(out string content)
     {
+        RecoverBackupIfNeeded();
+
         if (!File.Exists(_filePath))
         {
             content = string.Empty;
@@ -57,7 +59,9 @@ public sealed class FileSettingsStore : ISettingsStore
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
-        var temporaryPath = _filePath + ".tmp";
+        // Nome exclusivo evita colisões entre gravações e resíduos de uma execução anterior.
+        var temporaryPath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var backupPath = _filePath + ".bak";
 
         try
         {
@@ -65,17 +69,32 @@ public sealed class FileSettingsStore : ISettingsStore
 
             if (File.Exists(_filePath))
             {
+                TryDelete(backupPath);
+
                 try
                 {
-                    File.Replace(temporaryPath, _filePath, null);
+                    // O backup permite recuperar o arquivo anterior se o processo for interrompido.
+                    File.Replace(temporaryPath, _filePath, backupPath);
                 }
                 catch (PlatformNotSupportedException)
                 {
-                    // Fallback para runtimes/sistemas de arquivos sem File.Replace.
-                    // A substituição deixa de ser atômica, mas conclui a gravação.
-                    File.Delete(_filePath);
-                    File.Move(temporaryPath, _filePath);
+                    // Fallback sem File.Replace: mover para backup antes de instalar o novo.
+                    File.Move(_filePath, backupPath);
+                    try
+                    {
+                        File.Move(temporaryPath, _filePath);
+                    }
+                    catch
+                    {
+                        // Restaura o original quando a instalação do temporário falha.
+                        if (!File.Exists(_filePath) && File.Exists(backupPath))
+                            File.Move(backupPath, _filePath);
+                        throw;
+                    }
                 }
+
+                // Se a limpeza falhar, TryRead concluirá a limpeza na próxima leitura.
+                TryDelete(backupPath);
             }
             else
             {
@@ -84,8 +103,43 @@ public sealed class FileSettingsStore : ISettingsStore
         }
         finally
         {
-            if (File.Exists(temporaryPath))
-                File.Delete(temporaryPath);
+            TryDelete(temporaryPath);
+        }
+    }
+
+    private void RecoverBackupIfNeeded()
+    {
+        var backupPath = _filePath + ".bak";
+        if (!File.Exists(backupPath))
+            return;
+
+        if (!File.Exists(_filePath))
+        {
+            // Recupera o original caso a execução tenha parado entre os dois movimentos do fallback.
+            File.Move(backupPath, _filePath);
+            return;
+        }
+
+        // O destino existe: a substituição já foi concluída; o backup é apenas resíduo.
+        TryDelete(backupPath);
+    }
+
+    private static void TryDelete(string path)
+    {
+        if (!File.Exists(path))
+            return;
+
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+            // Resíduo temporário/backup pode ser removido em uma próxima execução.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Não ocultar o resultado da gravação por uma falha de limpeza.
         }
     }
 }
@@ -108,6 +162,17 @@ public static class SettingsXmlCodec
             new XElement("coinMultiplier", normalized.CoinMultiplier.ToString("R", CultureInfo.InvariantCulture)),
             new XElement("slayerPointsMultiplier", normalized.SlayerPointsMultiplier.ToString("R", CultureInfo.InvariantCulture)),
             new XElement("diagnosticsEnabled", normalized.DiagnosticsEnabled));
+
+        if (normalized.UnknownAttributes != null)
+        {
+            foreach (var unknownAttribute in normalized.UnknownAttributes)
+            {
+                if (unknownAttribute != null &&
+                    unknownAttribute.Name != "schemaVersion" &&
+                    root.Attribute(unknownAttribute.Name) == null)
+                    root.Add(new XAttribute(unknownAttribute));
+            }
+        }
 
         var knownNames = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -187,6 +252,12 @@ public static class SettingsXmlCodec
                 "diagnosticsEnabled"
             };
 
+            if (knownNames.Any(name => root.Elements(name).Skip(1).Any()))
+            {
+                error = "O XML contém campos de configuração conhecidos duplicados.";
+                return false;
+            }
+
             settings = new ModMenuSettings
             {
                 SchemaVersion = version,
@@ -198,6 +269,10 @@ public static class SettingsXmlCodec
                 UnknownElements = root.Elements()
                     .Where(element => !knownNames.Contains(element.Name.LocalName))
                     .Select(element => new XElement(element))
+                    .ToList(),
+                UnknownAttributes = root.Attributes()
+                    .Where(attribute => attribute.Name != "schemaVersion")
+                    .Select(attribute => new XAttribute(attribute))
                     .ToList()
             };
             settings.Normalize();
