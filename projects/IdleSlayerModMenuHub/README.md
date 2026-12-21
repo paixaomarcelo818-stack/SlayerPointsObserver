@@ -29,7 +29,7 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 - Persistência portátil no Core: `SettingsRepository` + `SettingsXmlCodec` + `FileSettingsStore`; cada adaptador independente pode fornecer um caminho e armazenamento próprios. O Hub continua usando MelonPreferences como armazenamento real.
 - Controles de moedas e Slayer Points de 2x a 200x: interface e armazenamento de valores presentes.
 - Salvar, minimizar, desativar multiplicadores e ativar/desativar registros de diagnóstico: controles presentes.
-- Regras matemáticas: implementadas e cobertas por 21 testes; comportamento do Hub e do diagnóstico coberto por mais 6 testes.
+- Regras matemáticas, comportamento do Hub, diagnóstico e persistência são cobertos pelo runner compartilhado de 57 testes.
 - Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
 - Diagnóstico: a preferência `EnableDiagnostics` controla mensagens no log e evita a varredura de métodos na inicialização quando está desativada.
@@ -38,13 +38,13 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **57 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, 21 casos de `MultiplierRange` e 57 verificações no total, cobrindo o Core original, as regras numéricas, o comportamento do Hub, a persistência XML/arquivo e o contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **57 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, persistência XML/arquivo e contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
 Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307): builds com `--warnaserror`, 45 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664): build do Core e 45 testes passaram.
+- **Mod Menu Validation** — [run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50877565232): builds com `--warnaserror`, 57 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
+- **Testes do projeto** — [run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50877565150): build do Core e 45 testes passaram.
 
 ## Executar os testes localmente
 
