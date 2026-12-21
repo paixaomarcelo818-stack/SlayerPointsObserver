@@ -1,36 +1,55 @@
-# Auditoria dos três pontos pendentes
+# Auditoria de integração — Idle Slayer Mod Menu Hub
 
-Data: 2026-12-21
-Branch: `feature/idle-slayer-modmenu-foundation`
+Data da revisão: 2026-12-21  
+Branch revisada: `fix/hub-build-ci-and-tests`  
+Commit revisado: `1a67423f442934806c48fa84e476deac0cd3b9f0`  
+Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/6
 
 ## 1. Interface no jogo
 
-**Resultado da auditoria estática:** a escolha de `MelonMod.OnGUI()` é válida para Unity IMGUI. A documentação oficial descreve `OnGUI` como callback chamado nos eventos IMGUI e mostra desenho de elementos Unity a partir dele.
+**Estado no código:** a interface usa o callback `MelonMod.OnGUI()` e Unity IMGUI. O menu possui controles para moedas, Slayer Points, salvar preferências, desativar os estados e minimizar a janela.
 
-**Ainda não comprovado:** compilação do mod final contra as assemblies do Idle Slayer; renderização no jogo; escala e posicionamento em resoluções reais; interação com os controles do jogo.
+**Ainda não validado:** compilação do Hub contra as assemblies exatas da instalação do Idle Slayer; carregamento pelo MelonLoader; renderização real; escala, posicionamento e interação em diferentes resoluções.
 
-**Próximo requisito:** build de integração em instalação-alvo e teste visual sem modificar dados de jogo.
+**Próximo requisito:** compilar com `IDLESLAYER_PATH` apontando para uma instalação compatível e fazer teste visual controlado, sem alterar dados de progresso.
 
 ## 2. Multiplicadores de moedas e Slayer Points
 
-**Resultado da auditoria estática:** os valores 2x–200x são apenas preferências. Os métodos `SetCoinEnabled`, `SetSlayerPointsEnabled` e os setters de valor não alteram ganhos do jogo.
+**Estado real:** os valores configuráveis são limitados ao intervalo inclusivo de 2x a 200x. O núcleo independente normaliza NaN, infinitos e valores fora da faixa; também valida entradas e protege a operação matemática contra bases inválidas e overflow.
 
-**Bloqueio:** não há assemblies da instalação-alvo disponíveis neste repositório/CI para confirmar uma API de ganho e suas assinaturas. Encontrar nomes parecidos por reflexão não seria prova suficiente.
+**Limitação funcional:** os toggles e sliders atualizam preferências e estado da interface. Eles ainda não alteram os ganhos reais de moedas ou Slayer Points.
 
-**Decisão segura:** não criar patch Harmony, não escrever em campos presumidos e não editar save. Implementação real fica bloqueada até análise das assemblies exatas e testes reversíveis.
+**Bloqueio técnico:** não há assemblies da instalação-alvo disponíveis no CI para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar.
+
+**Decisão:** não instalar patches Harmony presumidos, não escrever em campos desconhecidos e não modificar saves. A integração real só deve ser feita após inspeção das assemblies exatas e testes reversíveis.
 
 ## 3. Android
 
-**Resultado da auditoria de plataforma:** a matriz oficial do MelonLoader indica Android ARM64 como WIP (work in progress), não como plataforma estável/garantida. A DLL atual depende de referências MelonLoader/Unity/IL2CPP locais de PC.
+**Estado:** compatibilidade Android não foi demonstrada. O projeto Hub atual referencia assemblies locais de MelonLoader, Unity e IL2CPP e tem alvo .NET 6. Isso não constitui um pacote Android.
 
-**Decisão:** Android é um alvo separado. Não prometer compatibilidade nem distribuir a DLL de PC como se fosse compatível com Android. Exigiria validar versão do jogo Android, arquitetura ARM64, loader/port compatível e assemblies correspondentes.
+**Decisão:** não declarar a DLL de desktop compatível com Android. Um alvo Android exigiria confirmar a versão Android do jogo, arquitetura, loader compatível e assemblies correspondentes, além de compilar e testar nesse ambiente.
 
-## Fontes técnicas
+## 4. Validação automatizada observada
 
-- MelonLoader Quick Start: https://github.com/LavaGang/MelonWiki/blob/master/docs/modders/quickstart.md
-- MelonLoader plataforma e estado de suporte: https://github.com/LavaGang/MelonLoader
-- Callback OnGUI no código-base: https://github.com/LavaGang/MelonLoader/blob/master/MelonLoader/Melons/MelonBase.cs
+No commit revisado, os seguintes workflows GitHub Actions terminaram com sucesso:
+
+- **Mod Menu Validation** — run 50858994984: validação estrutural e build do Core independente concluídos com sucesso; a execução dos testes do Core e das regras de multiplicador também passou.
+- **Testes do projeto** — run 50858995168: build do Core original e execução do runner de testes concluídos com sucesso.
+
+A suíte compartilhada contém 39 verificações: 18 casos existentes de diagnóstico e 21 casos para regras de multiplicador.
+
+**Escopo do CI:** os workflows não compilam o Hub final contra as DLLs locais do jogo. Portanto, CI verde não equivale a teste de carregamento no Idle Slayer, teste visual ou compatibilidade Android.
+
+## 5. Próximas etapas objetivas
+
+1. Obter uma cópia de referência das assemblies da instalação-alvo, sem incluir DLLs proprietárias no repositório.
+2. Confirmar versões e caminhos de MelonLoader, Unity, IL2CPP e do jogo.
+3. Executar build do Hub com `IDLESLAYER_PATH` configurado.
+4. Corrigir erros de API/compilação encontrados, sem presumir assinaturas.
+5. Testar carregamento e interface em ambiente de teste.
+6. Só então investigar uma API de ganho e implementar integração reversível, com testes específicos.
+7. Tratar Android como projeto de compatibilidade separado.
 
 ## Conclusão
 
-A interface tem uma implementação coerente com o callback documentado, mas não foi executada no jogo. Os multiplicadores reais não estão implementados. Android continua sem compatibilidade confirmada. Os testes verdes da CI cobrem o núcleo independente e contratos estáticos, não esses três testes de integração.
+O Core independente compila e os workflows atuais estão verdes. O menu e as preferências estão estruturados, mas os multiplicadores ainda não afetam os ganhos do jogo. A compilação integrada do Hub, o funcionamento dentro do jogo e a compatibilidade Android permanecem pendentes de validação prática.
