@@ -27,6 +27,8 @@ public sealed class ModMenuHub : MelonMod
 
         if (_diagnostics.Enabled)
         {
+            var compatibility = _config.GetGameVersionCompatibility();
+            _diagnostics.Info("Compatibilidade do jogo: " + compatibility.StatusLabel + " — " + compatibility.Message);
             _diagnostics.Info("Protótipo carregado. A interface está disponível; ganhos do jogo não são alterados.");
             LogCandidates("AddCoins");
             LogCandidates("AddSouls");
