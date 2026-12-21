@@ -10,17 +10,17 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 - `projects/IdleSlayerModMenuCore/`: regras numéricas independentes para o protótipo do menu.
 - `projects/IdleSlayerModMenuHub/`: protótipo de interface Unity IMGUI/MelonLoader, preferências e integração ainda não validada.
 - `scripts/`: verificadores e atalhos para o build local do Hub.
-- `.github/workflows/`: automações de build, testes e validação estrutural.
+- `.github/workflows/`: automações de build, testes e validação estrutural. As actions usam versões atuais, permissões mínimas de leitura e limites de tempo por job.
 
 ## Estado atual
 
 - Core original e Core do protótipo: compilação automatizada confirmada.
-- Runner de testes: 39 verificações; os workflows recentes concluíram com sucesso.
+- Runner de testes: 39 verificações; a última execução confirmada passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Multiplicadores de 2x a 200x: regras matemáticas e preferências implementadas, mas **não alteram os ganhos reais do jogo**.
 - Android: compatibilidade não confirmada.
 
-**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo.
+**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. Os workflows atualizados exigem build sem avisos e estão em nova execução para validar a atualização das actions.
 
 ## Build e testes independentes
 
