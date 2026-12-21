@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Text;
+using System.Security;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -63,9 +64,23 @@ public sealed class FileSettingsStore : ISettingsStore
             File.WriteAllText(temporaryPath, content, new UTF8Encoding(false));
 
             if (File.Exists(_filePath))
-                File.Replace(temporaryPath, _filePath, null);
+            {
+                try
+                {
+                    File.Replace(temporaryPath, _filePath, null);
+                }
+                catch (PlatformNotSupportedException)
+                {
+                    // Fallback para runtimes/sistemas de arquivos sem File.Replace.
+                    // A substituição deixa de ser atômica, mas conclui a gravação.
+                    File.Delete(_filePath);
+                    File.Move(temporaryPath, _filePath);
+                }
+            }
             else
+            {
                 File.Move(temporaryPath, _filePath);
+            }
         }
         finally
         {
@@ -267,6 +282,21 @@ public sealed class SettingsRepository
         catch (UnauthorizedAccessException)
         {
             LastLoadError = "Sem permissão para ler o arquivo de configurações.";
+            return new ModMenuSettings();
+        }
+        catch (SecurityException)
+        {
+            LastLoadError = "A política de segurança bloqueou a leitura das configurações.";
+            return new ModMenuSettings();
+        }
+        catch (NotSupportedException)
+        {
+            LastLoadError = "O armazenamento não oferece suporte à leitura das configurações.";
+            return new ModMenuSettings();
+        }
+        catch (ArgumentException)
+        {
+            LastLoadError = "O caminho ou argumento do armazenamento é inválido.";
             return new ModMenuSettings();
         }
     }
