@@ -62,7 +62,7 @@ PowerShell:
 Bash:
 
 ```bash
-IDLESLAYER_PATH="/caminho/para/Idle Slayer" ./scripts/build-idle-slayer-modmenu.sh
+IDLESLAYER_PATH="/caminho/para/Idle Slayer" bash scripts/build-idle-slayer-modmenu.sh
 ```
 
 Também é possível executar `dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release -p:IdleSlayerPath="CAMINHO"` diretamente.
