@@ -45,6 +45,17 @@ A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O
 - **Mod Menu Validation** — [run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307): builds com `--warnaserror`, 45 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
 - **Testes do projeto** — [run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664): build do Core e 45 testes passaram.
 
+## Executar os testes localmente
+
+Com o .NET SDK 8, execute o build do runner indicando o shim para o Hub e depois rode os testes:
+
+```bash
+dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
+dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj --configuration Release
+```
+
+Esse fluxo não precisa das DLLs privadas do jogo. Ele testa o Core e os gerenciadores do Hub contra o shim local; não comprova compatibilidade com o MelonLoader instalado.
+
 Os workflows usam `actions/checkout@v7` e `actions/setup-dotnet@v6`, permissões mínimas `contents: read`, limites de tempo por job e execução de testes também em pull requests. A CI não executa o jogo nem testa a renderização real do menu.
 
 ## Compilação do Hub na instalação real
