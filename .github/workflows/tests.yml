@@ -26,7 +26,7 @@ jobs:
         run: dotnet build src/Core/Core.csproj --configuration Release --warnaserror
 
       - name: Compilar runner de testes
-        run: dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror
+        run: dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
 
       - name: Executar testes
         run: dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj --configuration Release
