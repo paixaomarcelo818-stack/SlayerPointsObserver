@@ -6,7 +6,7 @@ O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitet
 
 - `IdleSlayerModMenuHub/`: integração experimental com MelonLoader, preferências e interface Unity IMGUI/OnGUI.
 - `IdleSlayerModMenuCore/`: biblioteca independente do jogo com regras de faixa e aplicação de multiplicadores.
-- `tests/Core.Tests/`: runner sem dependência das DLLs privadas do jogo; cobre o Core original e as regras de multiplicadores.
+- `tests/Core.Tests/`: runner sem dependência das DLLs privadas do jogo; cobre o Core original, as regras numéricas e o comportamento de gerenciadores do Hub com o shim de API.
 - `tests/HubCompileStubs/`: API mínima de compilação usada somente pela CI para verificar o código C# do Hub sem redistribuir assemblies de terceiros.
 - `.github/workflows/modmenu-static-check.yml`: CI para compilar os núcleos, executar os testes, compilar o Hub contra o shim e validar os scripts Bash/PowerShell, XML e arquivos obrigatórios.
 
@@ -27,22 +27,23 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 - Preferências via MelonPreferences: implementadas no código; validação na instalação real pendente.
 - Controles de moedas e Slayer Points de 2x a 200x: interface e armazenamento de valores presentes.
-- Salvar, minimizar e desativar opções: controles presentes.
-- Regras matemáticas: implementadas e cobertas por 21 testes.
+- Salvar, minimizar, desativar multiplicadores e ativar/desativar registros de diagnóstico: controles presentes.
+- Regras matemáticas: implementadas e cobertas por 21 testes; comportamento do Hub e do diagnóstico coberto por mais 6 testes.
 - Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
+- Diagnóstico: a preferência `EnableDiagnostics` controla mensagens no log e evita a varredura de métodos na inicialização quando está desativada.
 - Descoberta de métodos: reflexão somente de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
 - Integração com SaveManager: não implementada; o protótipo não deve escrever no save.
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **39 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, mais 21 casos para `MultiplierRange`. O projeto de testes referencia `src/Core` e `IdleSlayerModMenuCore`.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **45 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, 21 casos de `MultiplierRange` e 6 casos de comportamento do Hub (diagnóstico, preferências, normalização e desativação). O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
-A CI também compila o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. Esse shim permite encontrar erros de sintaxe, ligações internas e incompatibilidades com a superfície mínima documentada que o protótipo utiliza. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
+A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
 Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50863537804](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863537804): builds com `--warnaserror`, 39 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50863689881](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863689881): build do Core e 39 testes passaram.
+- **Mod Menu Validation** — [run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307): builds com `--warnaserror`, 45 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
+- **Testes do projeto** — [run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664): build do Core e 39 testes passaram.
 
 Os workflows usam `actions/checkout@v7` e `actions/setup-dotnet@v6`, permissões mínimas `contents: read`, limites de tempo por job e execução de testes também em pull requests. A CI não executa o jogo nem testa a renderização real do menu.
 
