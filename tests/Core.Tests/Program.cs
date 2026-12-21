@@ -1,6 +1,7 @@
 using System;
 using SlayerPoints.Core;
 using IdleSlayerModMenuCore;
+using IdleSlayerModMenuHub;
 
 namespace SlayerPoints.Tests
 {
@@ -306,6 +307,120 @@ namespace SlayerPoints.Tests
             {
                 Assert(MultiplierRange.Apply(10f, -5f) == 20f,
                     "Multiplicador negativo deveria usar o mínimo de 2x.");
+            });
+
+            Test("Diagnostics desativado não registra mensagens", () =>
+            {
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"))
+                {
+                    Enabled = false
+                };
+
+                diagnostics.Info("Mensagem invisível");
+                diagnostics.Warn("Aviso invisível");
+                Assert(diagnostics.Messages.Count == 0,
+                    "O diagnóstico desativado não deveria acumular mensagens.");
+            });
+
+            Test("Diagnostics ativado registra info e warning", () =>
+            {
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"));
+
+                diagnostics.Info("Informação");
+                diagnostics.Warn("Aviso");
+
+                Assert(diagnostics.Messages.Count == 2,
+                    "As duas mensagens deveriam ser registradas.");
+                Assert(diagnostics.Messages[0].StartsWith("[INFO]"),
+                    "A mensagem informativa deveria ter o prefixo INFO.");
+                Assert(diagnostics.Messages[1].StartsWith("[WARN]"),
+                    "O aviso deveria ter o prefixo WARN.");
+            });
+
+            Test("FeatureManager propaga a preferência de diagnóstico", () =>
+            {
+                var config = new ConfigManager("DiagnosticsTests");
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"));
+                var multipliers = new MultiplierManager(config, diagnostics);
+                var features = new FeatureManager(config, multipliers, diagnostics);
+
+                features.SetDiagnosticsEnabled(false);
+                Assert(!config.EnableDiagnostics.Value,
+                    "A preferência de diagnóstico deveria ser desativada.");
+                Assert(!diagnostics.Enabled,
+                    "O logger deveria acompanhar a preferência desativada.");
+
+                features.SetDiagnosticsEnabled(true);
+                Assert(config.EnableDiagnostics.Value,
+                    "A preferência de diagnóstico deveria ser ativada.");
+                Assert(diagnostics.Enabled,
+                    "O logger deveria acompanhar a preferência ativada.");
+                Assert(diagnostics.Messages.Count == 1,
+                    "A ativação deveria registrar uma mensagem de confirmação.");
+            });
+
+            Test("MultiplierManager normaliza valores configurados", () =>
+            {
+                var config = new ConfigManager("MultiplierTests");
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"));
+                var multipliers = new MultiplierManager(config, diagnostics);
+
+                multipliers.SetCoinValue(-10f);
+                multipliers.SetSlayerPointsValue(500f);
+
+                Assert(config.CoinMultiplier.Value == MultiplierRange.Minimum,
+                    "O multiplicador de moedas deveria ser limitado a 2x.");
+                Assert(config.SlayerPointsMultiplier.Value == MultiplierRange.Maximum,
+                    "O multiplicador de Slayer Points deveria ser limitado a 200x.");
+
+                multipliers.SetCoinValue(float.NaN);
+                Assert(config.CoinMultiplier.Value == MultiplierRange.Minimum,
+                    "NaN deveria ser normalizado para 2x.");
+            });
+
+            Test("DisableAll desativa recursos e preserva os valores", () =>
+            {
+                var config = new ConfigManager("DisableAllTests");
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"));
+                var multipliers = new MultiplierManager(config, diagnostics);
+
+                multipliers.SetCoinEnabled(true);
+                multipliers.SetSlayerPointsEnabled(true);
+                multipliers.SetCoinValue(42f);
+                multipliers.SetSlayerPointsValue(75f);
+                multipliers.DisableAll();
+
+                Assert(!config.EnableCoinMultiplier.Value,
+                    "O multiplicador de moedas deveria ser desativado.");
+                Assert(!config.EnableSlayerPointsMultiplier.Value,
+                    "O multiplicador de Slayer Points deveria ser desativado.");
+                Assert(config.CoinMultiplier.Value == 42f,
+                    "Desativar recursos não deveria apagar o valor de moedas.");
+                Assert(config.SlayerPointsMultiplier.Value == 75f,
+                    "Desativar recursos não deveria apagar o valor de Slayer Points.");
+            });
+
+            Test("FeatureManager identifica recursos ainda não aplicados", () =>
+            {
+                var config = new ConfigManager("StatusTests");
+                var diagnostics = new Diagnostics(
+                    new MelonLoader.MelonLogger.Instance("Tests"));
+                var multipliers = new MultiplierManager(config, diagnostics);
+                var features = new FeatureManager(config, multipliers, diagnostics);
+
+                features.SetCoinMultiplier(true);
+                features.SetSlayerPointsMultiplier(true);
+                var status = features.GetStatusSummary();
+
+                Assert(status.Contains("não aplicado"),
+                    "O status de moedas deve informar que não foi aplicado.");
+                Assert(status.Contains("PENDENTE DE API"),
+                    "O status de Slayer Points deve informar a API pendente.");
             });
 
             Console.WriteLine("");
