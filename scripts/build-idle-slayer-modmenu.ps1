@@ -9,6 +9,7 @@ if ([string]::IsNullOrWhiteSpace($GamePath)) {
 $GamePath = (Resolve-Path -LiteralPath $GamePath).Path
 $requiredAssemblies = @(
     "MelonLoader/net6/MelonLoader.dll",
+    "MelonLoader/net6/0Harmony.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll"
 )
