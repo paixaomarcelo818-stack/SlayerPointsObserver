@@ -33,14 +33,17 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 - Salvar, minimizar, desativar multiplicadores e ativar/desativar registros de diagnóstico: controles presentes.
 - Regras matemáticas, comportamento do Hub, diagnóstico e persistência são cobertos pelo runner compartilhado de 63 testes.
 - Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
+- **Atualização automática do Mod Menu: não implementada.** Esta etapa cria a verificação local de compatibilidade por versão; ainda não consulta releases, baixa arquivos nem instala atualizações.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
 - Diagnóstico: a preferência `EnableDiagnostics` controla mensagens no log e evita a varredura de métodos na inicialização quando está desativada.
+- Compatibilidade de versão: `GameVersionCompatibilityService` usa um manifesto de versões exatas. A versão-alvo 7.4.4 está como `KnownTargetUnverified`; versões desconhecidas, inválidas ou ausentes mantêm a integração desativada. O contrato `IGameVersionProvider` está pronto para um adaptador real, mas o Hub ainda não tem um provedor ligado às assemblies do jogo, então a versão aparece como não detectada na execução atual.
+- A tela e o log exibem o estado da compatibilidade. `CanModifyGame` exige simultaneamente integração e versão em estado `Verified`; nenhum alvo está marcado assim por padrão.
 - Descoberta de métodos: reflexão somente de leitura para diagnóstico. O relatório inclui DLL de origem, versão, assinatura completa, parâmetros, retorno e tipo estático/instância. Nenhum patch de gameplay está ativo.
 - Integração com SaveManager: não implementada; o protótipo não deve escrever no save.
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **63 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, diagnóstico de métodos candidatos, persistência XML/arquivo e contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **71 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, diagnóstico de métodos candidatos, persistência XML/arquivo e contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
