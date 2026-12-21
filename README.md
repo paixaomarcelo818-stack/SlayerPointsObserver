@@ -19,7 +19,7 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Multiplicadores de 2x a 200x: regras matemáticas, preferências e validação implementadas, mas **não alteram os ganhos reais do jogo**.
 - Diagnóstico: preferência de log implementada e testada; a varredura reflexiva inicial é ignorada quando a opção está desativada.
-- Android: compatibilidade não confirmada.
+- Android: compatibilidade não confirmada; a matriz oficial do MelonLoader marca ARM64 como WIP e x86/x64 como não compatíveis. https://github.com/LavaGang/MelonLoader/.
 
 **Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) passou com 45 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
 
