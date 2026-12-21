@@ -31,6 +31,24 @@ namespace SlayerPoints.Tests
                 throw new Exception(message);
         }
 
+        private sealed class MemorySettingsStore : ISettingsStore
+        {
+            public string Content { get; private set; } = string.Empty;
+            public bool HasContent { get; private set; }
+
+            public bool TryRead(out string content)
+            {
+                content = Content;
+                return HasContent;
+            }
+
+            public void Write(string content)
+            {
+                Content = content;
+                HasContent = true;
+            }
+        }
+
         public static int Main()
         {
             Test("Log começa vazio", () =>
@@ -487,6 +505,154 @@ namespace SlayerPoints.Tests
                     "Versão vazia deveria usar fallback.");
                 Assert(!capabilities.CanModifyGame,
                     "DetectionOnly não pode declarar modificação verificada.");
+            });
+
+
+            // Persistência compartilhada e integração do adaptador MelonLoader.
+            Test("Settings XML faz round-trip de todas as preferências", () =>
+            {
+                var original = new ModMenuSettings
+                {
+                    CoinMultiplierEnabled = true,
+                    CoinMultiplier = 42.5f,
+                    SlayerPointsMultiplierEnabled = true,
+                    SlayerPointsMultiplier = 125f,
+                    DiagnosticsEnabled = false
+                };
+
+                var xml = SettingsXmlCodec.Serialize(original);
+                ModMenuSettings loaded;
+                string error;
+                Assert(SettingsXmlCodec.TryDeserialize(xml, out loaded, out error),
+                    "A leitura do XML falhou: " + error);
+                Assert(loaded.CoinMultiplierEnabled, "Toggle de moedas foi perdido.");
+                Assert(loaded.CoinMultiplier == 42.5f, "Valor de moedas foi perdido.");
+                Assert(loaded.SlayerPointsMultiplierEnabled, "Toggle de Slayer Points foi perdido.");
+                Assert(loaded.SlayerPointsMultiplier == 125f, "Valor de Slayer Points foi perdido.");
+                Assert(!loaded.DiagnosticsEnabled, "Preferência de diagnóstico foi perdida.");
+            });
+
+            Test("SettingsRepository salva e carrega pelo armazenamento", () =>
+            {
+                var store = new MemorySettingsStore();
+                var repository = new SettingsRepository(store);
+                var settings = new ModMenuSettings
+                {
+                    CoinMultiplierEnabled = true,
+                    CoinMultiplier = 55f,
+                    SlayerPointsMultiplier = 90f
+                };
+
+                repository.Save(settings);
+                var loaded = repository.Load();
+
+                Assert(store.HasContent, "O conteúdo não foi gravado.");
+                Assert(loaded.CoinMultiplierEnabled, "Toggle não foi recuperado.");
+                Assert(loaded.CoinMultiplier == 55f, "Multiplicador não foi recuperado.");
+                Assert(loaded.SlayerPointsMultiplier == 90f, "Segundo multiplicador não foi recuperado.");
+                Assert(repository.LastLoadError.Length == 0, "Não deveria existir erro de leitura.");
+            });
+
+            Test("SettingsRepository usa padrões quando o arquivo não existe", () =>
+            {
+                var repository = new SettingsRepository(new MemorySettingsStore());
+                var loaded = repository.Load();
+                Assert(loaded.CoinMultiplier == MultiplierRange.Minimum,
+                    "O valor padrão de moedas deveria ser 2x.");
+                Assert(loaded.SlayerPointsMultiplier == MultiplierRange.Minimum,
+                    "O valor padrão de Slayer Points deveria ser 2x.");
+                Assert(repository.LastLoadError.Length == 0,
+                    "Arquivo ausente não é corrupção.");
+            });
+
+            Test("SettingsRepository recupera XML corrompido com padrões", () =>
+            {
+                var store = new MemorySettingsStore();
+                store.Write("<settings><broken>");
+                var repository = new SettingsRepository(store);
+                var loaded = repository.Load();
+                Assert(loaded.CoinMultiplier == MultiplierRange.Minimum,
+                    "A recuperação deveria usar valores padrão.");
+                Assert(repository.LastLoadError.Length > 0,
+                    "A corrupção deveria ser informada.");
+            });
+
+            Test("SettingsRepository rejeita versão de esquema desconhecida", () =>
+            {
+                var store = new MemorySettingsStore();
+                store.Write("<IdleSlayerModMenuSettings schemaVersion=\"999\" />");
+                var repository = new SettingsRepository(store);
+                var loaded = repository.Load();
+                Assert(loaded.CoinMultiplier == MultiplierRange.Minimum,
+                    "Versão desconhecida deveria usar padrões.");
+                Assert(repository.LastLoadError.Contains("Versão"),
+                    "O motivo da recuperação deveria ser registrado.");
+            });
+
+            Test("SettingsRepository limita multiplicadores carregados", () =>
+            {
+                var source = new ModMenuSettings
+                {
+                    CoinMultiplier = 999f,
+                    SlayerPointsMultiplier = float.NaN
+                };
+                var store = new MemorySettingsStore();
+                store.Write(SettingsXmlCodec.Serialize(source));
+                var loaded = new SettingsRepository(store).Load();
+                Assert(loaded.CoinMultiplier == MultiplierRange.Maximum,
+                    "Valor acima do máximo não foi normalizado.");
+                Assert(loaded.SlayerPointsMultiplier == MultiplierRange.Minimum,
+                    "NaN não foi normalizado para o mínimo.");
+            });
+
+            Test("FileSettingsStore cria diretório, grava e substitui arquivo", () =>
+            {
+                var directory = Path.Combine(Path.GetTempPath(),
+                    "SlayerPointsObserverTests", Guid.NewGuid().ToString("N"));
+                var path = Path.Combine(directory, "settings.xml");
+
+                try
+                {
+                    var store = new FileSettingsStore(path);
+                    store.Write("primeiro");
+                    store.Write("segundo");
+
+                    string content;
+                    Assert(store.TryRead(out content), "Arquivo gravado não foi encontrado.");
+                    Assert(content == "segundo", "O conteúdo não foi substituído corretamente.");
+                }
+                finally
+                {
+                    if (Directory.Exists(directory))
+                        Directory.Delete(directory, true);
+                }
+            });
+
+            Test("ConfigManager implementa o contrato de adaptador sem verificar gameplay", () =>
+            {
+                var config = new ConfigManager("PlatformAdapterTests");
+                var capabilities = config.GetCapabilities();
+                Assert(capabilities.IntegrationStatus == GameIntegrationStatus.DetectionOnly,
+                    "O adaptador não deve presumir integração verificada.");
+                Assert(!capabilities.CanModifyGame,
+                    "O adaptador não deve declarar que altera o jogo.");
+
+                config.SaveSettings(new ModMenuSettings
+                {
+                    CoinMultiplierEnabled = true,
+                    CoinMultiplier = 70f,
+                    SlayerPointsMultiplierEnabled = true,
+                    SlayerPointsMultiplier = 180f,
+                    DiagnosticsEnabled = false
+                });
+
+                var loaded = config.LoadSettings();
+                Assert(loaded.CoinMultiplierEnabled && loaded.CoinMultiplier == 70f,
+                    "Preferências de moedas não foram conectadas.");
+                Assert(loaded.SlayerPointsMultiplierEnabled && loaded.SlayerPointsMultiplier == 180f,
+                    "Preferências de Slayer Points não foram conectadas.");
+                Assert(!loaded.DiagnosticsEnabled,
+                    "Preferência de diagnóstico não foi conectada.");
             });
 
             Console.WriteLine("");
