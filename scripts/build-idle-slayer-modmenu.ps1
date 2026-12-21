@@ -6,10 +6,6 @@ if ([string]::IsNullOrWhiteSpace($GamePath)) { throw "Defina IDLESLAYER_PATH ou 
 $GamePath = (Resolve-Path -LiteralPath $GamePath).Path
 $requiredAssemblies = @(
     "MelonLoader/net6/MelonLoader.dll",
-    "MelonLoader/net6/Il2CppInterop.Runtime.dll",
-    "MelonLoader/net6/Il2CppInterop.Common.dll",
-    "MelonLoader/Il2CppAssemblies/Il2Cppmscorlib.dll",
-    "MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll"
 )
