@@ -7,7 +7,7 @@ public sealed class MenuUI
     private readonly ConfigManager _config;
     private readonly FeatureManager _features;
     private bool _visible = true;
-    private Rect _window = new(24f, 40f, 340f, 465f);
+    private Rect _window = new(24f, 40f, 340f, 510f);
 
     public MenuUI(ConfigManager config, FeatureManager features)
     {
@@ -62,6 +62,13 @@ public sealed class MenuUI
         GUILayout.Space(10f);
         GUILayout.Label("STATUS");
         GUILayout.Label(_features.GetStatusSummary());
+
+        GUILayout.Space(8f);
+        GUILayout.Label("DIAGNÓSTICO");
+        var diagnosticsEnabled = GUILayout.Toggle(
+            _config.EnableDiagnostics.Value, "Registrar mensagens no log");
+        if (diagnosticsEnabled != _config.EnableDiagnostics.Value)
+            _features.SetDiagnosticsEnabled(diagnosticsEnabled);
 
         GUILayout.Space(8f);
         GUILayout.BeginHorizontal();
