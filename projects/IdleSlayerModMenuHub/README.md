@@ -48,8 +48,8 @@ O runner `tests/Core.Tests/Core.Tests.csproj` contém **71 casos** no total, cob
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
 Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50896659041](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50896659041): builds com `--warnaserror`, 63 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50896659165](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50896659165): build do Core e 63 testes passaram.
+- **Mod Menu Validation** — [run 50898591362](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591362): builds com `--warnaserror`, 63 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
+- **Testes do projeto** — [run 50898591411](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591411): build do Core e 63 testes passaram.
 
 ## Executar os testes localmente
 
