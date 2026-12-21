@@ -16,7 +16,7 @@ Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pul
 
 ## 2. Referências do Hub
 
-A revisão removeu referências que não são usadas pelo código atual: HarmonyX, assemblies de jogo e assemblies Il2CppInterop. O protótipo atual só usa diretamente:
+A revisão removeu o pacote NuGet HarmonyX e as referências antecipadas a assemblies de jogo/Il2CppInterop. O projeto referencia o `0Harmony.dll` da instalação por ser dependência pública usada pelo próprio MelonLoader, além dos módulos Unity usados pela interface:
 - `MelonLoader/net6/MelonLoader.dll`
 - `MelonLoader/net6/0Harmony.dll` (dependência do loader)
 - `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
