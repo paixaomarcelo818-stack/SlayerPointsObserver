@@ -6,21 +6,25 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 
 - `src/Core/`: núcleo independente de diagnóstico.
 - `tests/Core.Tests/`: runner de testes sem dependência das DLLs privadas do jogo.
+- `tests/HubCompileStubs/`: shim mínimo de API usado para compilar o código do Hub na CI sem redistribuir assemblies do jogo.
 - `projects/IdleSlayerModMenuCore/`: regras numéricas independentes para o protótipo do menu.
 - `projects/IdleSlayerModMenuHub/`: protótipo de interface Unity IMGUI/MelonLoader, preferências e integração ainda não validada.
-- `.github/workflows/`: automações de build, testes e validação estática.
+- `scripts/`: verificadores e atalhos para o build local do Hub.
+- `.github/workflows/`: automações de build, testes e validação estrutural.
 
 ## Estado atual
 
 - Core original e Core do protótipo: compilação automatizada confirmada.
-- Runner de testes: 39 verificações, com execuções recentes do GitHub Actions concluídas com sucesso.
-- Hub: estrutura de projeto e interface prototipada; build final contra as assemblies do jogo ainda não foi confirmado.
+- Runner de testes: 39 verificações; os workflows recentes concluíram com sucesso.
+- Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Multiplicadores de 2x a 200x: regras matemáticas e preferências implementadas, mas **não alteram os ganhos reais do jogo**.
 - Android: compatibilidade não confirmada.
 
+**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo.
+
 ## Build e testes independentes
 
-Requer .NET 8 SDK:
+Requer .NET SDK 8:
 
 ```bash
 dotnet build src/Core/Core.csproj -c Release
@@ -28,15 +32,28 @@ dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj -c Rele
 dotnet run --project tests/Core.Tests/Core.Tests.csproj -c Release
 ```
 
-## Build do protótipo Hub
+## Compilação do Hub na instalação local
 
-A compilação do Hub exige uma instalação de referência do Idle Slayer com as assemblies correspondentes do MelonLoader, Unity e IL2CPP. Configure `IDLESLAYER_PATH` para o diretório dessa instalação e execute:
+O Hub direciona para `net6.0`. Configure `IDLESLAYER_PATH` para a instalação do jogo, que deve conter as assemblies usadas pelo protótipo, e execute o helper correspondente.
 
-```bash
-dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release
+PowerShell:
+
+```powershell
+.\scripts\build-idle-slayer-modmenu.ps1 -GamePath "C:\caminho\para\Idle Slayer"
 ```
 
-Não adicione DLLs proprietárias do jogo ao repositório. A CI pública não possui essas dependências e não compila o Hub integrado.
+Bash:
+
+```bash
+IDLESLAYER_PATH="/caminho/para/Idle Slayer" bash scripts/build-idle-slayer-modmenu.sh
+```
+
+O build local requer:
+- `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
+
+Não adicione DLLs proprietárias do jogo ao repositório. O loader deve ter sido executado ao menos uma vez para gerar as assemblies IL2CPP.
 
 ## Documentação e acompanhamento
 
