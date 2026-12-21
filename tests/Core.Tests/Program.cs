@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security;
 using SlayerPoints.Core;
 using IdleSlayerModMenuCore;
 using IdleSlayerModMenuHub;
@@ -30,6 +31,21 @@ namespace SlayerPoints.Tests
         {
             if (!condition)
                 throw new Exception(message);
+        }
+
+        private sealed class FailingSettingsStore : ISettingsStore
+        {
+            private readonly Exception _error;
+
+            public FailingSettingsStore(Exception error) => _error = error;
+
+            public bool TryRead(out string content)
+            {
+                content = string.Empty;
+                throw _error;
+            }
+
+            public void Write(string content) => throw _error;
         }
 
         private sealed class MemorySettingsStore : ISettingsStore
@@ -588,6 +604,26 @@ namespace SlayerPoints.Tests
                     "O valor padrão de Slayer Points deveria ser 2x.");
                 Assert(repository.LastLoadError.Length == 0,
                     "Arquivo ausente não é corrupção.");
+            });
+
+            Test("SettingsRepository trata falhas de segurança e armazenamento", () =>
+            {
+                var security = new SettingsRepository(new FailingSettingsStore(new SecurityException()));
+                var unsupported = new SettingsRepository(new FailingSettingsStore(new NotSupportedException()));
+                var invalidArgument = new SettingsRepository(new FailingSettingsStore(new ArgumentException()));
+
+                Assert(security.Load().CoinMultiplier == MultiplierRange.Minimum,
+                    "Falha de segurança deveria retornar padrões.");
+                Assert(security.LastLoadError.Length > 0,
+                    "Falha de segurança deveria ser registrada.");
+                Assert(unsupported.Load().CoinMultiplier == MultiplierRange.Minimum,
+                    "Armazenamento não suportado deveria retornar padrões.");
+                Assert(unsupported.LastLoadError.Length > 0,
+                    "Falha de suporte deveria ser registrada.");
+                Assert(invalidArgument.Load().CoinMultiplier == MultiplierRange.Minimum,
+                    "Argumento inválido deveria retornar padrões.");
+                Assert(invalidArgument.LastLoadError.Length > 0,
+                    "Argumento inválido deveria ser registrado.");
             });
 
             Test("SettingsRepository recupera XML corrompido com padrões", () =>
