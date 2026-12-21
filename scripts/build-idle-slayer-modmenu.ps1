@@ -2,23 +2,32 @@
 param([string]$GamePath = $env:IDLESLAYER_PATH)
 
 $ErrorActionPreference = "Stop"
-if ([string]::IsNullOrWhiteSpace($GamePath)) { throw "Defina IDLESLAYER_PATH ou informe -GamePath com a pasta do Idle Slayer." }
+if ([string]::IsNullOrWhiteSpace($GamePath)) {
+    throw "Defina IDLESLAYER_PATH ou informe -GamePath com a pasta do Idle Slayer."
+}
+
 $GamePath = (Resolve-Path -LiteralPath $GamePath).Path
 $requiredAssemblies = @(
     "MelonLoader/net6/MelonLoader.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll",
     "MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll"
 )
+
 $missing = @()
 foreach ($relativePath in $requiredAssemblies) {
-    $fullPath = Join-Path $GamePath ($relativePath -replace "/", [IO.Path]::DirectorySeparatorChar)
-    if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) { $missing += $relativePath }
+    $relativePath = $relativePath.Replace("/", [IO.Path]::DirectorySeparatorChar)
+    $fullPath = Join-Path $GamePath $relativePath
+    if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
+        $missing += $relativePath
+    }
 }
+
 if ($missing.Count -gt 0) {
     Write-Host "Assemblies obrigatorias nao encontradas:" -ForegroundColor Red
     $missing | ForEach-Object { Write-Host " - $_" }
-    throw "Build interrompido. Confira a versao do MelonLoader e a estrutura da instalacao."
+    throw "Build interrompido. Confira se MelonLoader foi iniciado ao menos uma vez e se os assemblies acima existem."
 }
+
 $env:IDLESLAYER_PATH = $GamePath
 Write-Host "Instalacao: $GamePath"
 Write-Host "Compilando o Hub em Release..."
