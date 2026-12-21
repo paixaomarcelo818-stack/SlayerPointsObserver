@@ -477,7 +477,7 @@ namespace SlayerPoints.Tests
             {
                 var capabilities = new PlatformCapabilities(
                     PlatformTarget.AndroidArm64,
-                    " Android\\n ARM64 ",
+                    " Android\n ARM64 ",
                     "arm64-v8a",
                     "",
                     GameIntegrationStatus.DetectionOnly);
