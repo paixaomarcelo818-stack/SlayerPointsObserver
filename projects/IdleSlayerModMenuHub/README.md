@@ -38,7 +38,7 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **53 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, 21 casos de `MultiplierRange` e 6 casos de comportamento do Hub (diagnóstico, preferências, normalização e desativação), além de 8 casos de persistência XML/arquivo e contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **57 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, 21 casos de `MultiplierRange` e 57 verificações no total, cobrindo o Core original, as regras numéricas, o comportamento do Hub, a persistência XML/arquivo e o contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
