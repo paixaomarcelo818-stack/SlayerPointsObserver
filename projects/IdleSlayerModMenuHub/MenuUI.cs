@@ -74,7 +74,7 @@ public sealed class MenuUI
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("SALVAR", GUILayout.Height(32f)))
             _config.Save();
-        if (GUILayout.Button("DESATIVAR TUDO", GUILayout.Height(32f)))
+        if (GUILayout.Button("DESATIVAR MULTIPLICADORES", GUILayout.Height(32f)))
             _features.DisableAll();
         GUILayout.EndHorizontal();
 
