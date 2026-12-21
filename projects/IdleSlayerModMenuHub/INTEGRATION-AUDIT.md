@@ -30,7 +30,7 @@ A documentação oficial do MelonLoader orienta que as assemblies de IL2CPP e Un
 
 O núcleo independente limita valores ao intervalo inclusivo de 2x a 200x e trata NaN, infinitos, entradas inválidas e overflow.
 
-**Limitação funcional:** toggles e sliders atualizam preferências e estado da interface. Eles ainda não alteram os ganhos reais de moedas ou Slayer Points.
+**Limitação funcional:** toggles e sliders atualizam preferências e estado da interface. Eles ainda não alteram os ganhos reais de moedas ou Slayer Points. A preferência `EnableDiagnostics` agora controla os registros e pula a varredura reflexiva de métodos quando desativada.
 
 **Bloqueio técnico:** não há assemblies da instalação-alvo para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar.
 
@@ -44,13 +44,13 @@ O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não
 
 ## 5. CI confirmada
 
-As execuções após a modernização das actions também terminaram com sucesso: [Mod Menu Validation — run 50863537804](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863537804) e [Testes do projeto — run 50863689881](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50863689881).
+As execuções mais recentes terminaram com sucesso: [Mod Menu Validation — run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) e [Testes do projeto — run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664).
 
-A suíte de testes contém 39 verificações: 18 casos de diagnóstico e 21 casos das regras de multiplicador. Na execução confirmada, todos os 39 passaram; os builds do Core e do Hub por shim terminaram com zero avisos e zero erros.
+A suíte de testes contém 45 verificações: 18 casos de diagnóstico do Core, 21 casos das regras de multiplicador e 6 casos de comportamento do Hub (preferência de diagnóstico, gerenciadores e estados). Na execução confirmada, todos os 45 passaram; os builds do Core, runner e Hub por shim terminaram com zero avisos e zero erros.
 
 **Escopo da CI atual:**
 - compila os Core independentes;
-- executa os 39 testes do runner compartilhado;
+- executa os 45 testes do runner compartilhado, incluindo seis testes do comportamento dos gerenciadores do Hub;
 - compila o código do Hub contra o shim local;
 - valida a sintaxe dos scripts Bash e PowerShell, os arquivos obrigatórios e o XML do projeto;
 - usa `actions/checkout@v7` e `actions/setup-dotnet@v6`;
