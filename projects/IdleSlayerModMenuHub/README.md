@@ -7,7 +7,8 @@ O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitet
 - `IdleSlayerModMenuHub/`: integração experimental com MelonLoader, preferências e interface Unity IMGUI/OnGUI.
 - `IdleSlayerModMenuCore/`: biblioteca independente do jogo com regras de faixa e aplicação de multiplicadores.
 - `tests/Core.Tests/`: runner sem dependência das DLLs privadas do jogo; cobre o Core original e as regras de multiplicadores.
-- `.github/workflows/modmenu-static-check.yml`: CI para compilar o núcleo, executar testes e validar o contrato estático do projeto.
+- `tests/HubCompileStubs/`: API mínima de compilação usada somente pela CI para verificar o código C# do Hub sem redistribuir assemblies de terceiros.
+- `.github/workflows/modmenu-static-check.yml`: CI para compilar os núcleos, executar os testes, compilar o Hub contra o shim e validar os scripts.
 
 ## Regras numéricas
 
@@ -28,7 +29,7 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 - Controles de moedas e Slayer Points de 2x a 200x: interface e armazenamento de valores presentes.
 - Salvar, minimizar e desativar opções: controles presentes.
 - Regras matemáticas: implementadas e cobertas por 21 testes.
-- Callback `MelonMod.OnGUI()`: usado pelo protótipo; renderização dentro do Idle Slayer ainda não comprovada.
+- Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
 - Descoberta de métodos: reflexão somente de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
 - Integração com SaveManager: não implementada; o protótipo não deve escrever no save.
@@ -37,21 +38,24 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 O runner `tests/Core.Tests/Core.Tests.csproj` contém **39 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, mais 21 casos para `MultiplierRange`. O projeto de testes referencia `src/Core` e `IdleSlayerModMenuCore`.
 
-Execuções confirmadas no commit anterior à atualização documental:
-- **Mod Menu Validation**, run [50858994984](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50858994984): build do Core independente, testes e validação estrutural passaram.
-- **Testes do projeto**, run [50858995168](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50858995168): build do Core original e testes passaram.
+A CI também compila o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. Esse shim permite encontrar erros de sintaxe, ligações internas e incompatibilidades com a superfície mínima documentada que o protótipo utiliza. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
-Depois da atualização da auditoria, novas execuções também terminaram com sucesso:
-- **Mod Menu Validation**, run [50859450604](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50859450604).
-- **Testes do projeto**, run [50859450930](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50859450930).
+Execuções recentes dos workflows:
+- **Mod Menu Validation** — [run 50860159734](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50860159734): build do Core independente, testes e validação estrutural passaram.
+- **Testes do projeto** — [run 50860159619](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50860159619): build do Core original e testes passaram.
 
-A CI não compila a DLL final do mod nem executa o jogo.
+A CI não executa o jogo nem testa a renderização real do menu.
 
-## Compilação do Hub
+## Compilação do Hub na instalação real
 
 O Hub direciona para `net6.0` e referencia o Core do mod menu, que direciona para `netstandard2.0`. O caminho da instalação não fica fixado no projeto. Configure `IDLESLAYER_PATH` ou passe a propriedade MSBuild `IdleSlayerPath`.
 
-Scripts auxiliares que verificam a presença das assemblies obrigatórias antes de chamar o build:
+O protótipo usa apenas as seguintes assemblies diretamente:
+- `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
+- `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
+
+Scripts auxiliares que verificam esses arquivos antes de chamar o build:
 
 PowerShell:
 
@@ -65,18 +69,13 @@ Bash:
 IDLESLAYER_PATH="/caminho/para/Idle Slayer" bash scripts/build-idle-slayer-modmenu.sh
 ```
 
-Também é possível executar `dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release -p:IdleSlayerPath="CAMINHO"` diretamente.
+Também é possível executar:
 
-A compilação exige as assemblies reais do MelonLoader, Unity e Idle Slayer nos caminhos esperados pelo projeto:
-- `MelonLoader/net6/MelonLoader.dll`
-- `MelonLoader/net6/Il2CppInterop.Runtime.dll`
-- `MelonLoader/net6/Il2CppInterop.Common.dll`
-- `MelonLoader/Il2CppAssemblies/Il2Cppmscorlib.dll`
-- `MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll`
-- `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
-- `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
+```bash
+dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj -c Release -p:IdleSlayerPath="CAMINHO"
+```
 
-Não copie DLLs proprietárias para o repositório. A CI pública não possui essas assemblies e não valida o build integrado.
+O MelonLoader precisa ter sido executado ao menos uma vez para gerar as assemblies IL2CPP. Não copie DLLs proprietárias do jogo para o repositório. A CI pública não possui essas assemblies e não valida a compilação integrada.
 
 ## Limitações e próximos passos
 
@@ -84,5 +83,7 @@ Não copie DLLs proprietárias para o repositório. A CI pública não possui es
 2. Testar carregamento e interface dentro do jogo, sem tocar no save.
 3. Inspecionar as assemblies da versão exata antes de considerar qualquer API de ganho. Não adicionar patches Harmony especulativos.
 4. Tratar Android como alvo separado. A DLL de desktop não deve ser considerada compatível com Android sem loader, assemblies e testes específicos.
+
+A referência de desenvolvimento do MelonLoader descreve `OnGUI` como callback de eventos IMGUI e orienta a referenciar manualmente as assemblies do jogo e do Unity: https://github.com/LavaGang/MelonWiki/blob/master/docs/modders/quickstart.md.
 
 Não considerar o protótipo pronto para uso no jogo até passar por build integrado e testes no ambiente-alvo.
