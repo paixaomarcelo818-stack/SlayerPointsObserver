@@ -4,6 +4,8 @@ Data da revisão: 2026-12-21
 Branch: `feat/platform-neutral-architecture`  
 Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/7
 
+**Versão-alvo informada:** Idle Slayer **7.4.4**. Essa versão foi declarada pelo usuário; a compatibilidade binária ainda depende de conferir as assemblies geradas por essa instalação.
+
 ## 1. Interface e API MelonLoader
 
 **Estado no código:** o menu usa `MelonMod.OnGUI()` e Unity IMGUI. A referência oficial do MelonLoader descreve `OnGUI` como callback executado a cada evento IMGUI e recomenda usá-lo para desenhar elementos IMGUI.
