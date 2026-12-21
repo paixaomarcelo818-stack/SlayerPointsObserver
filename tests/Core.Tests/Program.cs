@@ -48,6 +48,11 @@ namespace SlayerPoints.Tests
             public void Write(string content) => throw _error;
         }
 
+        private sealed class ReflectionProbe
+        {
+            public static int CandidateMethod(string label, int amount) => amount;
+        }
+
         private sealed class MemorySettingsStore : ISettingsStore
         {
             public string Content { get; private set; } = string.Empty;
@@ -752,6 +757,29 @@ namespace SlayerPoints.Tests
                     if (Directory.Exists(directory))
                         Directory.Delete(directory, true);
                 }
+            });
+
+            Test("GameIntegration informa assembly e assinatura dos métodos candidatos", () =>
+            {
+                var matches = GameIntegration.FindCandidateMethods(nameof(ReflectionProbe.CandidateMethod));
+                var found = false;
+
+                foreach (var match in matches)
+                {
+                    if (match.Contains("Core.Tests", StringComparison.Ordinal) &&
+                        match.Contains("ReflectionProbe::CandidateMethod", StringComparison.Ordinal) &&
+                        match.Contains("System.String label", StringComparison.Ordinal) &&
+                        match.Contains("System.Int32 amount", StringComparison.Ordinal) &&
+                        match.Contains("System.Int32 [static]", StringComparison.Ordinal))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                Assert(found, "O relatório deveria incluir assembly, parâmetros, retorno e tipo de método.");
+                Assert(GameIntegration.FindCandidateMethods(" ").Count == 0,
+                    "Nome vazio não deveria iniciar uma varredura reflexiva.");
             });
 
             Test("ConfigManager implementa o contrato de adaptador sem verificar gameplay", () =>
