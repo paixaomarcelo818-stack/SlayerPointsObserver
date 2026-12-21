@@ -50,6 +50,7 @@ IDLESLAYER_PATH="/caminho/para/Idle Slayer" bash scripts/build-idle-slayer-modme
 
 O build local requer:
 - `MelonLoader/net6/MelonLoader.dll`
+- `MelonLoader/net6/0Harmony.dll` (dependência do MelonLoader)
 - `MelonLoader/Il2CppAssemblies/UnityEngine.CoreModule.dll`
 - `MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll`
 
