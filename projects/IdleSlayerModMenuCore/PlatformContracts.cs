@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Xml.Linq;
+
 namespace IdleSlayerModMenuCore;
 
 /// <summary>Identifica o ambiente em que um adaptador está executando.</summary>
@@ -63,6 +66,7 @@ public sealed class ModMenuSettings
     public float CoinMultiplier { get; set; } = MultiplierRange.Minimum;
     public float SlayerPointsMultiplier { get; set; } = MultiplierRange.Minimum;
     public bool DiagnosticsEnabled { get; set; } = true;
+    public List<XElement> UnknownElements { get; set; } = new List<XElement>();
 
     public void Normalize()
     {
@@ -80,7 +84,10 @@ public sealed class ModMenuSettings
             SlayerPointsMultiplierEnabled = SlayerPointsMultiplierEnabled,
             CoinMultiplier = CoinMultiplier,
             SlayerPointsMultiplier = SlayerPointsMultiplier,
-            DiagnosticsEnabled = DiagnosticsEnabled
+            DiagnosticsEnabled = DiagnosticsEnabled,
+            UnknownElements = UnknownElements == null
+                ? new List<XElement>()
+                : UnknownElements.ConvertAll(element => new XElement(element))
         };
     }
 }
