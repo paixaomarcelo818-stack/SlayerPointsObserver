@@ -1,0 +1,88 @@
+name: Mod Menu Validation
+
+on:
+  push:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - 'projects/IdleSlayerModMenuCore/**'
+      - 'tests/IdleSlayerModMenuCore.Tests/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  pull_request:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - 'projects/IdleSlayerModMenuCore/**'
+      - 'tests/IdleSlayerModMenuCore.Tests/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: Build independent core and run tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build platform-independent core
+        run: dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj --configuration Release
+
+      - name: Run multiplier rule tests
+        run: dotnet run --project tests/IdleSlayerModMenuCore.Tests/IdleSlayerModMenuCore.Tests.csproj --configuration Release
+
+  static-contract:
+    name: Validate mod project structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate project XML and required files
+        shell: python
+        run: |
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path("projects/IdleSlayerModMenuHub")
+          project = root / "IdleSlayerModMenu.csproj"
+          required = [
+              "ModMenuHub.cs", "ConfigManager.cs", "MultiplierManager.cs",
+              "FeatureManager.cs", "MenuUI.cs", "Diagnostics.cs",
+              "GameIntegration.cs", "README.md",
+          ]
+          errors = []
+
+          try:
+              tree = ET.parse(project)
+              if tree.findtext(".//TargetFramework") != "net6.0":
+                  errors.append("Mod project must target net6.0.")
+              refs = {node.attrib.get("Include", "") for node in tree.findall(".//Reference")}
+              expected = {
+                  "MelonLoader", "Il2Cppmscorlib", "Assembly-CSharp",
+                  "UnityEngine.CoreModule", "UnityEngine.IMGUIModule",
+                  "Il2CppInterop.Runtime", "Il2CppInterop.Common",
+              }
+              missing = sorted(expected - refs)
+              if missing:
+                  errors.append("Missing game references: " + ", ".join(missing))
+              project_refs = [node.attrib.get("Include", "") for node in tree.findall(".//ProjectReference")]
+              if "../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" not in project_refs:
+                  errors.append("Missing platform-independent core project reference.")
+          except (OSError, ET.ParseError) as exc:
+              errors.append(f"Invalid or missing project XML: {exc}")
+
+          for name in required:
+              if not (root / name).is_file():
+                  errors.append(f"Missing file: {root / name}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+
+          print("Static project contract passed.")
+          print("The MelonLoader mod itself is not compiled here because game assemblies are not available on this runner.")
