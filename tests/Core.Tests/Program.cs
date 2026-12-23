@@ -877,6 +877,66 @@ namespace SlayerPoints.Tests
                     "Os dois estados verificados deveriam satisfazer o contrato.");
             });
 
+            Test("Adaptador Android declara ARM64 e mantém gameplay bloqueado", () =>
+            {
+                var saved = new ModMenuSettings();
+                var adapter = new AndroidPlatformAdapter(
+                    () => saved,
+                    value => saved = value,
+                    new FixedGameVersionProvider("7.4.4"));
+
+                var capabilities = adapter.GetCapabilities();
+                Assert(capabilities.Target == PlatformTarget.AndroidArm64,
+                    "O alvo deveria ser Android ARM64.");
+                Assert(capabilities.Architecture == "arm64-v8a",
+                    "A arquitetura deveria ser arm64-v8a.");
+                Assert(capabilities.CompatibilityStatus == GameVersionCompatibilityStatus.KnownTargetUnverified,
+                    "7.4.4 deve permanecer não verificada.");
+                Assert(capabilities.IntegrationStatus == GameIntegrationStatus.DetectionOnly,
+                    "O adaptador Android não pode declarar gameplay verificado.");
+                Assert(!capabilities.CanModifyGame,
+                    "O adaptador Android deve falhar fechado.");
+            });
+
+            Test("Adaptador Android persiste preferências normalizadas sem ativar gameplay", () =>
+            {
+                var stored = new ModMenuSettings();
+                var adapter = new AndroidPlatformAdapter(
+                    () => stored,
+                    value => stored = value,
+                    new FixedGameVersionProvider("7.4.4"));
+
+                adapter.SaveSettings(new ModMenuSettings
+                {
+                    CoinMultiplierEnabled = true,
+                    CoinMultiplier = 999f,
+                    SlayerPointsMultiplierEnabled = true,
+                    SlayerPointsMultiplier = 50f
+                });
+
+                var loaded = adapter.LoadSettings();
+                Assert(loaded.CoinMultiplierEnabled && loaded.CoinMultiplier == 200f,
+                    "O valor de moedas deveria ser normalizado para 200x.");
+                Assert(loaded.SlayerPointsMultiplierEnabled && loaded.SlayerPointsMultiplier == 50f,
+                    "O valor de Slayer Points deveria ser preservado.");
+                Assert(!adapter.GetCapabilities().CanModifyGame,
+                    "Preferências salvas não podem habilitar integração.");
+            });
+
+            Test("Adaptador Android não detecta versão quando provedor falha", () =>
+            {
+                var adapter = new AndroidPlatformAdapter(
+                    () => new ModMenuSettings(),
+                    _ => { },
+                    new FixedGameVersionProvider("7.4.4", false));
+
+                var capabilities = adapter.GetCapabilities();
+                Assert(capabilities.CompatibilityStatus == GameVersionCompatibilityStatus.NotDetected,
+                    "Falha do provedor deve resultar em versão não detectada.");
+                Assert(!capabilities.CanModifyGame,
+                    "Falha de detecção deve manter gameplay bloqueado.");
+            });
+
             Test("ConfigManager consulta provedor e mantém 7.4.4 em estado não verificado", () =>
             {
                 var config = new ConfigManager(
