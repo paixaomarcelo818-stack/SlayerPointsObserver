@@ -69,18 +69,31 @@ Do not label Android support as Verified and do not enable game modification unl
 
 ## Candidate loader research (not yet validated for this game)
 
-Two Android IL2CPP projects are relevant to future compatibility research:
+Research refreshed on 2026-12-23 against the projects' published documentation:
 
-- **NextBep / BepInEx Android Launcher** documents Android 9+ and `arm64-v8a` requirements, and describes support for Unity IL2CPP games. Its FAQ explicitly says it does not work with every Android game and excludes games with anti-cheat protection. This establishes a possible technical route to investigate, not support for Idle Slayer 7.4.4.
-- **FusionCore** describes itself as an Android Unity IL2CPP framework and says its current implementation is a custom BepInEx Fusion fork, not MelonLoader. It asks users to submit the game name/version, Android package, Unity version if known, and relevant game-specific details for support consideration. It provides no evidence that Idle Slayer 7.4.4 is already supported.
+- **NextBep / BepInEx Android Launcher** documents Android 9+ (API 28+) and `arm64-v8a` requirements, and targets Unity IL2CPP games. The reported Moto G05 platform and the inspected Idle Slayer package meet those broad platform/backend prerequisites. NextBep explicitly warns that it does not work with every Android game; its FAQ excludes games with anti-cheat protection. No published evidence located in this review confirms Idle Slayer 7.4.4 as a supported game. Therefore this remains a **candidate only**, not a recommendation to install or an integration path verified for this title.
+- **FusionCore** describes itself as an Android Unity IL2CPP framework based on a custom BepInEx Fusion fork; it does not provide LemonLoader/MelonLoader support. Its project documentation requests game name/version, Android package, and Unity version for support consideration, while making no guarantee of support. No game-specific confirmation for Idle Slayer 7.4.4 was located.
+- The exact Unity version and game-specific loader compatibility remain unknown. The game's IL2CPP metadata format version `0x27` is not a Unity version and cannot be used as a substitute.
 
-The user's phone and game satisfy the published broad Android/ARM64/IL2CPP prerequisites, but those prerequisites are not a game-specific compatibility test. The exact Unity version is still unknown, and no successful launch, loader log, plugin load, or in-game test has been supplied. Do not install a loader or modify the game based only on this research note.
+### Compatibility decision
+
+| Requirement | Current evidence | Decision |
+|---|---|---|
+| Android 9+ / API 28+ | Device is Android 15 / API 35 | Meets general prerequisite |
+| ARM64 | Device/game split are arm64-v8a | Meets general prerequisite |
+| Unity IL2CPP | `libil2cpp.so` and metadata confirmed | Meets general prerequisite |
+| Game-specific support | No verified Idle Slayer 7.4.4 support statement or successful test | **Unverified** |
+| Anti-cheat / other launch restrictions | Not established from current evidence | **Unknown** |
+| Exact Unity version | Not established | **Unknown** |
+
+**Engineering decision:** do not add a loader, runtime bridge, or game adapter based solely on broad platform support. Keep the NEXUS game capability disabled and the Android adapter in `DetectionOnly`. The next legitimate evidence needed is a game-specific compatibility confirmation from the framework maintainers and a documented, non-destructive test result for this exact game build. Until then, the standalone NEXUS UI remains the only verified Android functionality.
 
 Research references:
 - NextBep getting started: https://nextbep.github.io/guide/getting-started
 - NextBep FAQ: https://nextbep.github.io/guide/faq
 - NextBep Android launcher: https://github.com/NextBep/BepInEx.Android.Launcher
 - FusionCore compatibility/configuration: https://github.com/All-Of-Us-Mods/FusionCore
+
 
 ## References
 
