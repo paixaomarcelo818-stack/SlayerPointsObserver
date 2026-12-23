@@ -53,6 +53,11 @@ namespace MelonLoader
 
 namespace UnityEngine
 {
+    public static class Application
+    {
+        public static void OpenURL(string url) { }
+    }
+
     public struct Rect
     {
         public Rect(float x, float y, float width, float height) { }
