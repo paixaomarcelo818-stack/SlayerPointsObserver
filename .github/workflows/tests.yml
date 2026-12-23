@@ -2,23 +2,31 @@ name: Testes do projeto
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Baixar projeto
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Instalar .NET 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
       - name: Compilar Core
-        run: dotnet build src/Core/Core.csproj
+        run: dotnet build src/Core/Core.csproj --configuration Release --warnaserror
+
+      - name: Compilar runner de testes
+        run: dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
 
       - name: Executar testes
-        run: dotnet run --project tests/Core.Tests/Core.Tests.csproj
+        run: dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj --configuration Release
