@@ -6,4 +6,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NexusSlayerControlCenter"
-include(":app")
+// The Android application plugin is applied by the root build.gradle.
+// Keep this as a single-module project so assembleDebug produces the APK here.
