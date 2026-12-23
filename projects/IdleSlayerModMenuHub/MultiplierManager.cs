@@ -36,13 +36,11 @@ public sealed class MultiplierManager
     public void SetCoinValue(float value)
     {
         _config.CoinMultiplier.Value = MultiplierRange.Normalize(value);
-        _config.Save();
     }
 
     public void SetSlayerPointsValue(float value)
     {
         _config.SlayerPointsMultiplier.Value = MultiplierRange.Normalize(value);
-        _config.Save();
     }
 
     public void DisableAll()
@@ -50,6 +48,6 @@ public sealed class MultiplierManager
         _config.EnableCoinMultiplier.Value = false;
         _config.EnableSlayerPointsMultiplier.Value = false;
         _config.Save();
-        _diagnostics.Info("Recursos experimentais desativados.");
+        _diagnostics.Info("Multiplicadores experimentais desativados.");
     }
 }

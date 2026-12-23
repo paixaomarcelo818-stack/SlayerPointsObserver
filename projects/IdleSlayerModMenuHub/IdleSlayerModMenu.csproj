@@ -4,25 +4,26 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <IdleSlayerPath Condition="'$(IdleSlayerPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Idle Slayer</IdleSlayerPath>
+    <IdleSlayerPath Condition="'$(IdleSlayerPath)' == ''">$(IDLESLAYER_PATH)</IdleSlayerPath>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- CI uses a compile-time shim to check source compatibility without redistributing game files. -->
+  <ItemGroup Condition="'$(UseHubCompileStubs)' == 'true'">
+    <ProjectReference Include="../../tests/HubCompileStubs/HubCompileStubs.csproj" />
+  </ItemGroup>
+
+  <!-- Local integration build: reference only APIs currently used by the prototype. -->
+  <ItemGroup Condition="'$(UseHubCompileStubs)' != 'true'">
     <Reference Include="MelonLoader">
       <HintPath>$(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Il2Cppmscorlib">
-      <HintPath>$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\Il2Cppmscorlib.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\Assembly-CSharp.dll</HintPath>
+    <Reference Include="0Harmony">
+      <HintPath>$(IdleSlayerPath)\MelonLoader\net6\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
@@ -33,17 +34,19 @@
       <HintPath>$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Il2CppInterop.Runtime">
-      <HintPath>$(IdleSlayerPath)\MelonLoader\net6\Il2CppInterop.Runtime.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Il2CppInterop.Common">
-      <HintPath>$(IdleSlayerPath)\MelonLoader\net6\Il2CppInterop.Common.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
   </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="HarmonyX" Version="2.10.2" />
-  </ItemGroup>
+  <Target Name="ValidateIdleSlayerInstallation"
+          BeforeTargets="ResolveReferences"
+          Condition="'$(UseHubCompileStubs)' != 'true'">
+    <Error Condition="'$(IdleSlayerPath)' == ''"
+           Text="Set IDLESLAYER_PATH or pass -p:IdleSlayerPath to the Idle Slayer installation directory." />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll')"
+           Text="Missing MelonLoader DLL: $(IdleSlayerPath)\MelonLoader\net6\MelonLoader.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\net6\0Harmony.dll')"
+           Text="Missing 0Harmony DLL: $(IdleSlayerPath)\MelonLoader\net6\0Harmony.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll')"
+           Text="Missing UnityEngine.CoreModule DLL: $(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" />
+    <Error Condition="!Exists('$(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.IMGUIModule.dll')"
+           Text="Missing UnityEngine.IMGUIModule DLL: $(IdleSlayerPath)\MelonLoader\Il2CppAssemblies\UnityEngine.IMGUIModule.dll" />
+  </Target>
 </Project>

@@ -4,11 +4,16 @@ public sealed class FeatureManager
 {
     private readonly ConfigManager _config;
     private readonly MultiplierManager _multipliers;
+    private readonly Diagnostics _diagnostics;
 
-    public FeatureManager(ConfigManager config, MultiplierManager multipliers)
+    public FeatureManager(
+        ConfigManager config,
+        MultiplierManager multipliers,
+        Diagnostics diagnostics)
     {
         _config = config;
         _multipliers = multipliers;
+        _diagnostics = diagnostics;
     }
 
     public void SetCoinMultiplier(bool enabled) => _multipliers.SetCoinEnabled(enabled);
@@ -17,9 +22,20 @@ public sealed class FeatureManager
     public void SetSlayerPointsValue(float value) => _multipliers.SetSlayerPointsValue(value);
     public void DisableAll() => _multipliers.DisableAll();
 
+    public void SetDiagnosticsEnabled(bool enabled)
+    {
+        _config.EnableDiagnostics.Value = enabled;
+        _diagnostics.Enabled = enabled;
+        _config.Save();
+
+        if (enabled)
+            _diagnostics.Info("Diagnóstico ativado.");
+    }
+
     public string GetStatusSummary() =>
         $"Moedas: {(_config.EnableCoinMultiplier.Value ? "SELECIONADO (não aplicado)" : "INATIVO")} " +
         $"({_config.CoinMultiplier.Value:F1}x) | " +
         $"Slayer Points: {(_config.EnableSlayerPointsMultiplier.Value ? "PENDENTE DE API" : "INATIVO")} " +
-        $"({_config.SlayerPointsMultiplier.Value:F1}x)";
+        $"({_config.SlayerPointsMultiplier.Value:F1}x) | " +
+        $"Diagnóstico: {(_config.EnableDiagnostics.Value ? "ATIVO" : "INATIVO")}";
 }
