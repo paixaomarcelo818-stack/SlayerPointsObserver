@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070916"><title>NEXUS Slayer Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#070916;--panel:#0c1428;--cyan:#16e6ff;--violet:#bd42ff;--muted:#9eabc8;--line:#253b61}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#26104a 0,transparent 38%),radial-gradient(ellipse at 0 50%,#062d4a 0,transparent 35%),var(--bg);color:#f5f7ff;font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{padding:18px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29365c;background:#070916dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border:2px solid var(--cyan);border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:900;color:var(--cyan);box-shadow:0 0 18px #13dfff66}.brand strong{font-size:25px;letter-spacing:2px}.brand small{display:block;color:#b7c2e4}.version{color:#e58bff;border:1px solid #943bd5;border-radius:20px;padding:4px 9px;font-size:12px}
+.status{font-size:12px;color:#4fffc1;border:1px solid #187c70;border-radius:12px;padding:8px 10px}
+main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:13px}.hero{border:1px solid #315f9e;border-radius:20px;padding:23px 18px;background:linear-gradient(110deg,#09152d,#17103b 65%,#071326);box-shadow:0 0 24px #7d2bff25;position:relative;overflow:hidden}.hero:after{content:"N";position:absolute;right:18px;top:-30px;font-size:170px;font-weight:900;color:#9d47ff16}.hero h1{margin:0;font-size:34px;font-style:italic}.hero p{color:#c3cce3;margin:5px 0 0;max-width:70%}.tag{color:var(--cyan);font-size:11px;letter-spacing:2px}
+.section{border:1px solid var(--line);border-radius:17px;padding:14px;background:linear-gradient(145deg,#101a31ee,#080e20ee);box-shadow:0 8px 25px #0005}.section h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.mult{border:1px solid #3a65a0;border-radius:13px;padding:11px 4px;text-align:center;background:#0b1a31}.mult b{font-size:22px;color:#d9edff;display:block}.mult small{font-size:10px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:13px}.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #243a5b;border-radius:12px;margin-top:7px;background:#0a1428}.toggle-row span{font-size:14px}.switch{appearance:none;width:43px;height:24px;border-radius:20px;background:#35435e;position:relative;flex:none;cursor:pointer;transition:.2s}.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#dce7ff;transition:.2s}.switch:checked{background:#087d9d;box-shadow:0 0 12px #13dfff66}.switch:checked:before{left:22px;background:white}.switch:disabled{opacity:.8}
+.info{color:#aab8d5;font-size:12px;line-height:1.5}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.good{color:#4fffc1}.alert{color:#e98cff}.btn{border:1px solid #17b7d5;background:linear-gradient(90deg,#07546a,#087f88);color:white;border-radius:12px;padding:11px 15px;font-weight:700;width:100%;cursor:pointer}.btn:active{transform:scale(.99)}footer{text-align:center;color:#9ca9c6;font-size:11px;padding:12px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.columns,.cards{grid-template-columns:1fr}.hero p{max-width:100%}.status{max-width:115px;text-align:center}.brand strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>Slayer Control Center</small></div><span class="version">v2.5.0</span></div><div class="status">● PROTÓTIPO<br>Modo demonstração</div></header>
+<main>
+<section class="hero"><div class="tag">ANDROID ARM64 • INTERFACE EXPERIMENTAL</div><h1>NEXUS MOD MENU</h1><p>Painel visual independente para organizar configurações e acompanhar o estado do projeto Idle Slayer.</p></section>
+<section class="section"><h2>⚡ Multiplicadores de pontos <span class="info">(demonstração)</span></h2><div class="grid"><div class="mult"><b>2x</b><small>visual</small></div><div class="mult"><b>5x</b><small>visual</small></div><div class="mult"><b>10x</b><small>visual</small></div><div class="mult"><b>50x</b><small>visual</small></div><div class="mult"><b>100x</b><small>visual</small></div><div class="mult"><b>200x</b><small>visual</small></div></div><p class="info">Os valores acima são apenas opções de interface. Não alteram ganhos nem dados do jogo.</p></section>
+<div class="columns">
+<section class="section"><h2>◈ Recursos <span class="info">(simulados)</span></h2>
+<label class="toggle-row"><span>Ouro</span><input class="switch demo" type="checkbox" aria-label="Ouro simulado"></label><label class="toggle-row"><span>Almas</span><input class="switch demo" type="checkbox" aria-label="Almas simulado"></label><label class="toggle-row"><span>Pontos</span><input class="switch demo" type="checkbox" aria-label="Pontos simulado"></label><label class="toggle-row"><span>Pedras de tempo</span><input class="switch demo" type="checkbox" aria-label="Pedras de tempo simulado"></label>
+</section>
+<section class="section"><h2>⌁ Automação <span class="info">(simulada)</span></h2>
+<label class="toggle-row"><span>Farm automático</span><input class="switch demo" type="checkbox" aria-label="Farm automático simulado"></label><label class="toggle-row"><span>Coletar recompensas</span><input class="switch demo" type="checkbox" aria-label="Coletar recompensas simulado"></label><label class="toggle-row"><span>Missões</span><input class="switch demo" type="checkbox" aria-label="Missões simulado"></label><label class="toggle-row"><span>Prestígio</span><input class="switch demo" type="checkbox" aria-label="Prestígio simulado"></label>
+</section></div>
+<div class="cards">
+<section class="section"><h2>⌁ Monitoramento</h2><p class="good">● Interface carregada</p><p class="info">Jogo: não conectado<br>Integração: não implementada<br>Plataforma: Android ARM64</p></section>
+<section class="section"><h2>♧ Alertas</h2><p class="alert">Nenhum alerta do jogo disponível.</p><p class="info">Este protótipo não monitora processos nem lê dados do Idle Slayer.</p></section>
+<section class="section"><h2>⟳ Atualizações</h2><p class="good">NEXUS UI v2.5.0</p><button class="btn" id="check">Verificar versão do protótipo</button><p class="info" id="result">Verificação local, sem downloads.</p></section>
+</div>
+<section class="section"><h2>Permissões e segurança</h2><p class="info">Nenhuma permissão especial é solicitada. Não há sobreposição sobre outros apps, acesso a saves, leitura de memória, conexão com servidores do jogo ou alteração de arquivos.</p><p class="good">✓ Execução local • ✓ Controles demonstrativos • ✓ Sem alterações no jogo</p></section>
+</main><footer>NEXUS • Protótipo de interface independente • Não é um mod funcional do Idle Slayer.</footer>
+<script>
+document.querySelectorAll(".demo").forEach(el=>el.addEventListener("change",()=>{el.closest("label").querySelector("span").textContent=el.closest("label").querySelector("span").textContent.replace(/ ✓$/,"")+(el.checked?" ✓":"")}));
+document.getElementById("check").addEventListener("click",()=>{document.getElementById("result").textContent="Você está usando a versão local v2.5.0. Nenhuma atualização foi baixada.";});
+</script>
+</body></html>

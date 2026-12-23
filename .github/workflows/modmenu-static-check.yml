@@ -5,6 +5,7 @@ on:
     paths:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
+      - 'platforms/android/**'
       - 'tests/Core.Tests/**'
       - 'tests/HubCompileStubs/**'
       - 'scripts/**'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'projects/IdleSlayerModMenuHub/**'
       - 'projects/IdleSlayerModMenuCore/**'
+      - 'platforms/android/**'
       - 'tests/Core.Tests/**'
       - 'tests/HubCompileStubs/**'
       - 'scripts/**'
@@ -58,8 +60,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Validate shell build helper syntax
-        run: bash -n scripts/build-idle-slayer-modmenu.sh
+      - name: Validate shell helper syntax
+        run: |
+          bash -n scripts/build-idle-slayer-modmenu.sh
+          bash -n platforms/android/termux-diagnostics.sh
 
       - name: Validate PowerShell build helper syntax
         shell: pwsh
@@ -89,7 +93,7 @@ jobs:
           required = [
               "ModMenuHub.cs", "ConfigManager.cs", "MultiplierManager.cs",
               "FeatureManager.cs", "MenuUI.cs", "Diagnostics.cs",
-              "GameIntegration.cs", "README.md",
+              "GameIntegration.cs", "GitHubReleaseChecker.cs", "README.md",
           ]
           errors = []
 
@@ -143,6 +147,8 @@ jobs:
               "scripts/build-idle-slayer-modmenu.sh",
               "tests/HubCompileStubs/HubCompileStubs.csproj",
               "tests/HubCompileStubs/ApiStubs.cs",
+              "platforms/android/termux-diagnostics.sh",
+              "platforms/android/README.md",
           ]:
               if not pathlib.Path(path).is_file():
                   errors.append(f"Missing validation/build file: {path}")

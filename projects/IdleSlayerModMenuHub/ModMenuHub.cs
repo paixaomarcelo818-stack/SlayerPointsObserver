@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", "0.2.0", "paixaomarcelo818-stack")]
+[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", IdleSlayerModMenuHub.GitHubReleaseChecker.CurrentModMenuVersion, "paixaomarcelo818-stack")]
 [assembly: MelonGame("Pablo Leban", "Idle Slayer")]
 
 namespace IdleSlayerModMenuHub;
@@ -27,6 +27,8 @@ public sealed class ModMenuHub : MelonMod
 
         if (_diagnostics.Enabled)
         {
+            var compatibility = _config.GetGameVersionCompatibility();
+            _diagnostics.Info("Compatibilidade do jogo: " + compatibility.StatusLabel + " — " + compatibility.Message);
             _diagnostics.Info("Protótipo carregado. A interface está disponível; ganhos do jogo não são alterados.");
             LogCandidates("AddCoins");
             LogCandidates("AddSouls");

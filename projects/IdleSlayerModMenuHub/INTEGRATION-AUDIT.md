@@ -1,8 +1,10 @@
 # Auditoria de integração — Idle Slayer Mod Menu Hub
 
 Data da revisão: 2026-12-21  
-Branch: `fix/hub-build-ci-and-tests`  
-Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/6
+Branch: `feat/platform-neutral-architecture`  
+Pull request: https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/7
+
+**Versão-alvo informada:** Idle Slayer **7.4.4**. Essa versão foi declarada pelo usuário; a compatibilidade binária ainda depende de conferir as assemblies geradas por essa instalação.
 
 ## 1. Interface e API MelonLoader
 
@@ -32,7 +34,7 @@ O núcleo independente limita valores ao intervalo inclusivo de 2x a 200x e trat
 
 **Limitação funcional:** toggles e sliders atualizam preferências e estado da interface. Eles ainda não alteram os ganhos reais de moedas ou Slayer Points. A preferência `EnableDiagnostics` agora controla os registros e pula a varredura reflexiva de métodos quando desativada.
 
-**Bloqueio técnico:** não há assemblies da instalação-alvo para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar.
+**Bloqueio técnico:** não há assemblies da instalação-alvo para confirmar nomes, assinaturas, parâmetros e ciclo de vida de uma API real de ganho. A descoberta de métodos por reflexão é somente diagnóstica e não prova que um método seja seguro para interceptar. O relatório atualizado inclui a DLL de origem, sua versão, localização e a assinatura completa de cada método candidato, incluindo parâmetros, retorno e se é estático ou de instância; isso facilita uma análise posterior da instalação exata.
 
 **Decisão:** não instalar patches Harmony presumidos, não escrever em campos desconhecidos e não modificar saves. A integração real só deve ser feita após inspeção das assemblies exatas e testes reversíveis.
 
@@ -44,13 +46,13 @@ O protótipo Hub atual é um mod MelonLoader direcionado a `net6.0` e ainda não
 
 ## 5. CI confirmada
 
-As execuções mais recentes terminaram com sucesso: [Mod Menu Validation — run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307) e [Testes do projeto — run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664).
+As execuções mais recentes terminaram com sucesso: [Mod Menu Validation — run 50896659041](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50896659041) e [Testes do projeto — run 50896659165](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50896659165).
 
-A suíte de testes contém 45 verificações: 18 casos de diagnóstico do Core, 21 casos das regras de multiplicador e 6 casos de comportamento do Hub (preferência de diagnóstico, gerenciadores e estados). Na execução confirmada, todos os 45 passaram; os builds do Core, runner e Hub por shim terminaram com zero avisos e zero erros.
+A suíte de testes contém 63 verificações. Na execução confirmada, todas as 63 passaram; os builds do Core, runner e Hub por shim terminaram com zero avisos e zero erros.
 
 **Escopo da CI atual:**
 - compila os Core independentes;
-- executa os 45 testes do runner compartilhado, incluindo seis testes do comportamento dos gerenciadores do Hub;
+- executa os 63 testes do runner compartilhado, incluindo verificações do comportamento do Hub, persistência e diagnóstico de métodos candidatos;
 - compila o código do Hub contra o shim local;
 - valida a sintaxe dos scripts Bash e PowerShell, os arquivos obrigatórios e o XML do projeto;
 - usa `actions/checkout@v7` e `actions/setup-dotnet@v6`;

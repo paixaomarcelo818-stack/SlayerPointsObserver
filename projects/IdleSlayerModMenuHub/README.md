@@ -1,5 +1,7 @@
 # IdleSlayerModMenuHub — protótipo experimental
 
+**Versão-alvo para a próxima validação:** Idle Slayer **7.4.4**. O número da versão orienta a auditoria, mas não substitui a inspeção das DLLs correspondentes nem o teste real no jogo.
+
 O menu permanece isolado do núcleo original do SlayerPointsObserver. A arquitetura separa regras numéricas puras da camada que depende de MelonLoader e Unity.
 
 ## Componentes
@@ -25,25 +27,29 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 ## Estado funcional
 
-- Preferências via MelonPreferences: implementadas no código; validação na instalação real pendente.
+- Preferências via MelonPreferences: implementadas no código; `ConfigManager` implementa `IPlatformAdapter`, converte os valores para `ModMenuSettings` e mantém `DetectionOnly` para não alegar integração de gameplay.
+- Persistência portátil no Core: `SettingsRepository` + `SettingsXmlCodec` + `FileSettingsStore`; cada adaptador independente pode fornecer um caminho e armazenamento próprios. O Hub continua usando MelonPreferences como armazenamento real.
 - Controles de moedas e Slayer Points de 2x a 200x: interface e armazenamento de valores presentes.
 - Salvar, minimizar, desativar multiplicadores e ativar/desativar registros de diagnóstico: controles presentes.
-- Regras matemáticas: implementadas e cobertas por 21 testes; comportamento do Hub e do diagnóstico coberto por mais 6 testes.
+- Regras matemáticas, comportamento do Hub, diagnóstico, persistência e comparação de releases são cobertos pelo runner compartilhado de 77 testes.
 - Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
+- **Instalação automática de atualizações: não implementada.** O menu agora oferece uma verificação manual da última release estável do GitHub. Compara tags de versão, informa se há atualização e permite abrir a página oficial da release; não baixa assets nem substitui arquivos. O repositório ainda não tem release estável publicada.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
 - Diagnóstico: a preferência `EnableDiagnostics` controla mensagens no log e evita a varredura de métodos na inicialização quando está desativada.
-- Descoberta de métodos: reflexão somente de leitura para diagnóstico. Nenhum patch de gameplay está ativo.
+- Compatibilidade de versão: `GameVersionCompatibilityService` usa um manifesto de versões exatas. A versão-alvo 7.4.4 está como `KnownTargetUnverified`; versões desconhecidas, inválidas ou ausentes mantêm a integração desativada. O contrato `IGameVersionProvider` está pronto para um adaptador real, mas o Hub ainda não tem um provedor ligado às assemblies do jogo, então a versão aparece como não detectada na execução atual.
+- A tela e o log exibem o estado da compatibilidade. `CanModifyGame` exige simultaneamente integração e versão em estado `Verified`; nenhum alvo está marcado assim por padrão.
+- Descoberta de métodos: reflexão somente de leitura para diagnóstico. O relatório inclui DLL de origem, versão, assinatura completa, parâmetros, retorno e tipo estático/instância. Nenhum patch de gameplay está ativo.
 - Integração com SaveManager: não implementada; o protótipo não deve escrever no save.
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **45 casos**: 18 casos existentes de `ObservationLog` e `DiagnosticReport`, 21 casos de `MultiplierRange` e 6 casos de comportamento do Hub (diagnóstico, preferências, normalização e desativação). O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **77 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, diagnóstico de métodos candidatos, persistência XML/arquivo, contrato do adaptador e comparação de versões de releases. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
-Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50866889307](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889307): builds com `--warnaserror`, 45 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50866889664](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50866889664): build do Core e 45 testes passaram.
+Últimas execuções confirmadas da etapa anterior (71 testes); a validação da verificação de releases (77 testes) está em andamento:
+- **Mod Menu Validation** — [run 50898591362](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591362): etapa anterior passou com builds com `--warnaserror`, compilação do Hub contra o shim e validação estrutural.
+- **Testes do projeto** — [run 50898591411](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591411): etapa anterior passou com 71 testes.
 
 ## Executar os testes localmente
 
