@@ -34,7 +34,8 @@ These facts describe the installed package. They do not establish a supported An
 | Managed `Assembly-CSharp.dll` file | Listed in scripting assembly manifest; no standalone DLL found in APK listing | Not available as a normal managed file |
 | Official MelonLoader Android ARM64 support | Upstream platform information labels Android ARM64 WIP | Blocked / unsupported |
 | Loader support for this exact game/build | No verified evidence | Unknown |
-| Android gameplay adapter | No implementation exists | Not implemented |
+| Android platform contract adapter | `AndroidPlatformAdapter` reports ARM64 capabilities, delegates settings persistence/version detection, and is hard-coded to `DetectionOnly` | Implemented; not a gameplay adapter |
+| Android gameplay adapter | No game-specific runtime adapter exists | Not implemented |
 | In-game functionality | No device integration test or verified adapter | Not tested |
 
 ## Current engineering boundary
@@ -49,7 +50,7 @@ Do not label Android support as Verified and do not enable game modification unl
 
 1. Establish a documented, maintained Android ARM64 loader path and its license.
 2. Confirm that the loader supports Idle Slayer 7.4.4 and this IL2CPP build, not merely Android in general.
-3. Define an Android-specific adapter behind an explicit capability interface; leave game-modification capability disabled until the above is proven.
+3. Implement an Android platform contract adapter behind the explicit capability interface; keep it in `DetectionOnly` until a separate game-specific runtime adapter is proven.
 4. Add automated tests for version gating and unavailable/incompatible states.
 5. Test in an appropriate separate test environment and record actual device results.
 6. Keep README and release notes aligned with evidence; do not claim gameplay effects based on UI controls or CI builds.
