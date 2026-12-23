@@ -922,6 +922,63 @@ namespace SlayerPoints.Tests
                     "Preferência de diagnóstico não foi conectada.");
             });
 
+            Test("Sem release publicada não oferece atualização", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate("0.2.0", null);
+                Assert(result.Status == UpdateCheckStatus.NoReleasePublished,
+                    "Projeto sem release deve informar ausência de release.");
+                Assert(!result.HasUpdate,
+                    "Ausência de release não deve ser confundida com atualização.");
+            });
+
+            Test("Release mais nova é identificada sem instalar arquivos", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate(
+                    "0.2.0", "v0.3.0", "https://github.com/example/release");
+                Assert(result.Status == UpdateCheckStatus.UpdateAvailable,
+                    "Versão publicada mais nova deveria ser identificada.");
+                Assert(result.HasUpdate,
+                    "Resultado deveria indicar atualização disponível.");
+                Assert(result.LatestVersion == "0.3.0",
+                    "Tag com prefixo v deveria ser normalizada.");
+                Assert(result.ReleaseUrl == "https://github.com/example/release",
+                    "Link da release deveria ser preservado.");
+            });
+
+            Test("Mesma versão publicada é considerada atualizada", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate("0.3.0", "0.3.0");
+                Assert(result.Status == UpdateCheckStatus.UpToDate,
+                    "Versões iguais deveriam indicar que está atualizado.");
+            });
+
+            Test("Release mais antiga não provoca downgrade", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate("0.4.0", "0.3.9");
+                Assert(result.Status == UpdateCheckStatus.UpToDate,
+                    "Uma release antiga não deve ser oferecida como atualização.");
+                Assert(!result.HasUpdate,
+                    "Não deve sugerir downgrade.");
+            });
+
+            Test("Tag inválida de release é rejeitada", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate("0.2.0", "latest");
+                Assert(result.Status == UpdateCheckStatus.InvalidReleaseVersion,
+                    "Tag inválida deve ser rejeitada.");
+                Assert(!result.HasUpdate,
+                    "Tag inválida não pode gerar atualização.");
+            });
+
+            Test("Versão instalada inválida impede comparação", () =>
+            {
+                var result = new ReleaseUpdateService().Evaluate("dev-build", "0.3.0");
+                Assert(result.Status == UpdateCheckStatus.InvalidCurrentVersion,
+                    "Versão local inválida deve impedir comparação.");
+                Assert(!result.HasUpdate,
+                    "Comparação inválida não pode sugerir atualização.");
+            });
+
             Console.WriteLine("");
             Console.WriteLine("RESULTADO: " + _pass + " passaram; " +
                               _fail + " falharam.");
