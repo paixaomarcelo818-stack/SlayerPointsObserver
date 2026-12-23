@@ -1,63 +1,55 @@
 # Android compatibility assessment
 
-Status: **blocked / research only**. This document records platform evidence; it does not claim that an Android mod or APK exists.
+Status: **blocked for game integration; standalone UI only**.
 
-## Device baseline observed
+This report separates verified device facts from unverified game/loader compatibility. A successful APK build is not evidence that the app can attach to or modify Idle Slayer.
 
-The Termux diagnostic supplied for the development device reports:
+## Device baseline supplied by the user
 
-- Android 15, API 35
+The Termux diagnostic dated 2026-12-23 reports:
+
+- Android 15 / API 35
 - Linux kernel on `aarch64`
 - Primary and supported ABI: `arm64-v8a`
-- Termux currently has `pkg`, `git`, and `curl`
-- .NET, Mono, Java, Clang, CMake, Make, and Python were not present at the time of the report
+- Available at diagnostic time: `pkg`, `git`, `curl`
+- Not available at diagnostic time: .NET, Mono, Java, Clang, CMake, Make, Python
 
-These values describe the device environment only. They do not identify the game's Unity backend, package layout, or native loading capability.
+These facts describe the phone environment only. They do not reveal the game's Unity backend, package internals, or supported mod-loader path.
 
-## Loader/platform evidence
+## Evidence and compatibility matrix
 
-The official LavaGang MelonLoader repository currently labels Android ARM64 as **Work in Progress (WIP)** in its platform compatibility table. It does not list Android ARM64 as a supported/compatible target.
-
-An Android-oriented MelonLoader fork exists in the wider ecosystem, but its existence alone does not establish compatibility with Idle Slayer, the installed game build, or this project's mod. No fork binaries, installers, private game files, or third-party patches are included here.
-
-The desktop Hub depends on MelonLoader and Unity IMGUI. A desktop DLL cannot be treated as an Android plugin by changing its target framework or rebuilding it for ARM64.
-
-## Compatibility matrix
-
-| Area | Current evidence | Status |
+| Area | Evidence | Status |
 |---|---|---|
-| Device CPU ABI | `arm64-v8a` confirmed by user diagnostic | Confirmed |
-| Android API | API 35 / Android 15 confirmed | Confirmed |
-| Official MelonLoader Android ARM64 | Upstream labels Android ARM64 WIP | Blocked |
-| Idle Slayer 7.4.4 Android backend | Not established by this diagnostic | Unknown |
-| Supported Android game-loader path | No verified path for this exact game/build | Unknown |
-| Native Android UI shell | Can be developed independently of game integration | Feasible as a separate app |
-| Runtime game integration | No Android adapter or verified hook exists in this repository | Not implemented |
-| APK / gameplay test | No APK and no device gameplay test | Not available |
+| Device architecture | User diagnostic reports `arm64-v8a` | Confirmed |
+| Android version | User diagnostic reports Android 15 / API 35 | Confirmed |
+| Android standalone UI | Native Android project builds a local WebView shell in CI | Build verified; device runtime still untested |
+| Official MelonLoader Android ARM64 support | Upstream platform information labels Android ARM64 as WIP, not supported | Blocked |
+| Idle Slayer 7.4.4 Android backend | Not established by the supplied diagnostic | Unknown |
+| Loader support for this exact game/build | No verified evidence in this repository | Unknown |
+| Android gameplay adapter | No implementation exists | Not implemented |
+| In-game functionality | No device test or verified hook exists | Not tested |
 
-## Engineering decision
+## Current engineering boundary
 
-Do not create or publish an APK that claims to modify Idle Slayer yet. Do not mark Android compatibility as Verified. Keep `CanModifyGame` disabled unless both the integration mechanism and exact game-version compatibility are independently verified.
+The NEXUS Android APK is a standalone demonstration interface. It does not attach to Idle Slayer, inspect game memory, read or write saves, change game files, or apply the displayed multiplier values.
 
-The next safe engineering milestone is a standalone Android shell/prototype that:
-1. displays device and project status;
-2. stores user interface preferences locally, without reading or changing game data;
-3. clearly reports that game integration is unavailable;
-4. keeps game-integration code behind an interface that has no implementation until a supported Android path is verified.
+The desktop Hub depends on MelonLoader and Unity IMGUI. Re-targeting a desktop DLL or compiling an APK does not create an Android game integration.
 
-## Verification gates before any game integration
+Do not label Android support as Verified and do not enable game modification unless the exact loader, game build, backend, adapter, and runtime behavior have all been independently verified.
 
-- Establish the installed game's backend and exact build using information the user can safely provide, without collecting account credentials or save files.
-- Confirm a loader's documented Android ARM64 support and licensing.
-- Confirm compatibility with the exact Idle Slayer build and Unity backend.
-- Add an Android-specific adapter and automated tests.
-- Test on a separate, backed-up test environment before considering any release.
-- Keep all claims in README and release notes aligned with actual test evidence.
+## Required gates before gameplay integration
+
+1. Identify the installed game's Android package/build and Unity backend from public or non-sensitive device information.
+2. Establish a documented, maintained Android ARM64 loader path and its license.
+3. Confirm that the loader supports the exact Idle Slayer build, not merely Android in general.
+4. Implement an Android-specific adapter behind an explicit capability interface.
+5. Add automated tests for version gating and the unavailable/incompatible states.
+6. Test only in a separate, backed-up test environment and record actual device results.
+7. Update release notes only after the integration has passed those checks.
 
 ## References
 
 - MelonLoader upstream: https://github.com/LavaGang/MelonLoader
-- MelonLoader platform compatibility page: https://thunderstore.io/c/vellum/p/LavaGang/MelonLoader/
-- Idle Slayer modding documentation (desktop-oriented): https://idleslayermoddinghub.co.uk/creating-mods
+- Idle Slayer modding documentation: https://idleslayermoddinghub.co.uk/creating-mods
 
-Last assessed: 2026-12-23.
+Last reviewed: 2026-12-23.
