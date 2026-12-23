@@ -5,11 +5,13 @@ import android.os.Bundle;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public final class MainActivity extends Activity {
+    private static final String LOCAL_ASSET_PREFIX = "file:///android_asset/";
     private WebView webView;
 
     @Override
@@ -25,13 +27,27 @@ public final class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(false);
-        // Required only to load the bundled, trusted app asset below. No user files are exposed by the UI.\n        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(true); // Needed only for the bundled android_asset page.
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                // Only bundled app assets may be loaded; external navigation is blocked.
+                return !url.startsWith(LOCAL_ASSET_PREFIX);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !url.startsWith(LOCAL_ASSET_PREFIX);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl(LOCAL_ASSET_PREFIX + "index.html");
     }
 
     @Override
