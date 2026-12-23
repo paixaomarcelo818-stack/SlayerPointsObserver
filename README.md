@@ -17,16 +17,16 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 ## Estado atual
 
 - Core original e Core do protótipo: compilação automatizada confirmada.
-- Runner de testes: 71 verificações; [a última execução confirmada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591411) passou com 0 falhas. Os workflows foram atualizados para rodar também em pull requests.
+- Runner de testes: 77 verificações; a CI da nova implementação está em execução. Os workflows foram atualizados para rodar também em pull requests.
 - Hub: o código é compilado na CI contra um shim de API e tem scripts de build para a instalação local. A compilação contra as assemblies reais do jogo ainda está pendente.
 - Persistência compartilhada: contrato `ISettingsStore`, armazenamento de arquivo XML, codec versionado e repositório com recuperação para padrões em arquivo ausente/corrompido; o Hub liga o contrato às preferências do MelonLoader.
 - Multiplicadores de 2x a 200x: regras matemáticas, preferências e validação implementadas, mas **não alteram os ganhos reais do jogo**.
-- Atualização automática do Mod Menu: ainda não implementada; a nova camada é somente um bloqueio de compatibilidade por versão e não baixa nem instala arquivos.
+- Verificação de atualizações: botão manual consulta a última release estável do GitHub, compara versões e oferece abrir a página da release. Não baixa nem instala arquivos; ainda não existe release estável publicada.
 - Diagnóstico: preferência de log implementada e testada; a varredura reflexiva inicial é ignorada quando a opção está desativada. Os candidatos agora são reportados com DLL de origem, versão, assinatura, parâmetros, retorno e tipo estático/instância.
 - Compatibilidade por versão: serviço local com manifesto explícito, exibido na UI e no log. Idle Slayer 7.4.4 consta somente como alvo não verificado; a execução real ainda não possui um provedor de versão conectado às assemblies do jogo.
 - Android: compatibilidade não confirmada; a matriz oficial do MelonLoader marca ARM64 como WIP e x86/x64 como não compatíveis. https://github.com/LavaGang/MelonLoader/.
 
-**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. [A validação atualizada](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591362) passou com 63 testes aprovados, builds sem avisos e verificações de sintaxe dos scripts.
+**Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. A nova CI valida o verificador de releases e a UI com shim.
 
 ## Arquitetura multiplataforma
 
