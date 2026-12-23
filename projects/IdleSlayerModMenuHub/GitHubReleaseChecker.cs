@@ -21,17 +21,20 @@ public sealed class GitHubReleaseChecker
 
     public async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(8));
+
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
             "https://api.github.com/repos/paixaomarcelo818-stack/SlayerPointsObserver/releases/latest");
 
-        request.Headers.UserAgent.ParseAdd("SlayerPointsObserver-ModMenu/0.2.0");
+        request.Headers.UserAgent.ParseAdd("SlayerPointsObserver-ModMenu/" + CurrentModMenuVersion);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
 
         using var response = await Client.SendAsync(
             request,
             HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken).ConfigureAwait(false);
+            timeout.Token).ConfigureAwait(false);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
             return _service.Evaluate(CurrentModMenuVersion, null);
@@ -39,12 +42,12 @@ public sealed class GitHubReleaseChecker
         response.EnsureSuccessStatusCode();
 
         await using var stream = await response.Content
-            .ReadAsStreamAsync(cancellationToken)
+            .ReadAsStreamAsync(timeout.Token)
             .ConfigureAwait(false);
 
         using var document = await JsonDocument.ParseAsync(
             stream,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
+            cancellationToken: timeout.Token).ConfigureAwait(false);
 
         var root = document.RootElement;
         var tag = root.TryGetProperty("tag_name", out var tagElement)
