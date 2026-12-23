@@ -2,50 +2,57 @@
 
 Status: **blocked for game integration; standalone UI only**.
 
-This report separates verified device facts from unverified game/loader compatibility. A successful APK build is not evidence that the app can attach to or modify Idle Slayer.
+This report separates facts confirmed from the installed game package from unverified loader compatibility. A successful APK build is not evidence that the app can attach to or modify Idle Slayer.
 
-## Device baseline supplied by the user
+## Device and game baseline observed on 2026-12-23
 
-The Termux diagnostic dated 2026-12-23 reports:
+The user supplied read-only diagnostics from the device and Brevent:
 
-- Android 15 / API 35
-- Linux kernel on `aarch64`
-- Primary and supported ABI: `arm64-v8a`
-- Available at diagnostic time: `pkg`, `git`, `curl`
-- Not available at diagnostic time: .NET, Mono, Java, Clang, CMake, Make, Python
+- Device: Android 15 / API 35, Linux kernel on `aarch64`.
+- Supported game ABI: `arm64-v8a`.
+- Game package: `com.pabloleban.IdleSlayer`.
+- Game version: `7.4.4`, versionCode `895`.
+- Package reports minSdk 32 and targetSdk 36.
+- Game backend: **Unity IL2CPP**, confirmed by `libil2cpp.so` and `global-metadata.dat`.
+- Native libraries are in `split_config.arm64_v8a.apk`: `libunity.so` (23,591,696 bytes) and `libil2cpp.so` (84,716,496 bytes).
+- Base APK contains `assets/bin/Data/Managed/Metadata/global-metadata.dat` (12,655,972 bytes), `data.unity3d`, `boot.config`, and `ScriptingAssemblies.json`.
+- IL2CPP metadata header begins `AF 1B B1 FA`; its metadata format version field is `0x27` (39 decimal). **This is not the Unity Editor/runtime version.**
+- `ScriptingAssemblies.json` lists `Assembly-CSharp.dll` and Unity modules, but the APK ZIP listing did not show a standalone `Assembly-CSharp.dll` file. This is consistent with IL2CPP packaging; it does not provide the managed assembly needed for a normal desktop MelonLoader build.
+- Attempts to identify the exact Unity version from `boot.config`, `data.unity3d`, and simple strings scans did not establish it. The exact Unity version remains **unknown**.
 
-These facts describe the phone environment only. They do not reveal the game's Unity backend, package internals, or supported mod-loader path.
+These facts describe the installed package. They do not establish a supported Android mod-loader path.
 
 ## Evidence and compatibility matrix
 
 | Area | Evidence | Status |
 |---|---|---|
-| Device architecture | User diagnostic reports `arm64-v8a` | Confirmed |
-| Android version | User diagnostic reports Android 15 / API 35 | Confirmed |
-| Android standalone UI | Native Android project builds a local WebView shell in CI | Build verified; device runtime still untested |
-| Official MelonLoader Android ARM64 support | Upstream platform information labels Android ARM64 as WIP, not supported | Blocked |
-| Idle Slayer 7.4.4 Android backend | Not established by the supplied diagnostic | Unknown |
-| Loader support for this exact game/build | No verified evidence in this repository | Unknown |
+| Device architecture | `arm64-v8a` reported by device diagnostic and game split | Confirmed |
+| Android version | Android 15 / API 35 | Confirmed |
+| Game package/build | `com.pabloleban.IdleSlayer`, 7.4.4 / 895 | Confirmed |
+| Game backend | IL2CPP native library and metadata present | Confirmed |
+| Exact Unity version | Not found in inspected metadata/config/string scans | Unknown |
+| Managed `Assembly-CSharp.dll` file | Listed in scripting assembly manifest; no standalone DLL found in APK listing | Not available as a normal managed file |
+| Official MelonLoader Android ARM64 support | Upstream platform information labels Android ARM64 WIP | Blocked / unsupported |
+| Loader support for this exact game/build | No verified evidence | Unknown |
 | Android gameplay adapter | No implementation exists | Not implemented |
-| In-game functionality | No device test or verified hook exists | Not tested |
+| In-game functionality | No device integration test or verified adapter | Not tested |
 
 ## Current engineering boundary
 
-The NEXUS Android APK is a standalone demonstration interface. It does not attach to Idle Slayer, inspect game memory, read or write saves, change game files, or apply the displayed multiplier values.
+The NEXUS Android APK is a standalone demonstration interface. It does not attach to Idle Slayer, inspect or alter game memory, read or write saves, change game files, or apply displayed multiplier values.
 
-The desktop Hub depends on MelonLoader and Unity IMGUI. Re-targeting a desktop DLL or compiling an APK does not create an Android game integration.
+The existing desktop Hub depends on MelonLoader and Unity IMGUI. Re-targeting a desktop DLL or compiling an APK does not create an Android IL2CPP integration. The presence of IL2CPP libraries alone does not make a loader compatible.
 
-Do not label Android support as Verified and do not enable game modification unless the exact loader, game build, backend, adapter, and runtime behavior have all been independently verified.
+Do not label Android support as Verified and do not enable game modification unless a documented loader path for this exact game/build, a legitimate adapter, and runtime behavior have all been independently verified.
 
-## Required gates before gameplay integration
+## Required gates before any integration claim
 
-1. Identify the installed game's Android package/build and Unity backend from public or non-sensitive device information.
-2. Establish a documented, maintained Android ARM64 loader path and its license.
-3. Confirm that the loader supports the exact Idle Slayer build, not merely Android in general.
-4. Implement an Android-specific adapter behind an explicit capability interface.
-5. Add automated tests for version gating and the unavailable/incompatible states.
-6. Test only in a separate, backed-up test environment and record actual device results.
-7. Update release notes only after the integration has passed those checks.
+1. Establish a documented, maintained Android ARM64 loader path and its license.
+2. Confirm that the loader supports Idle Slayer 7.4.4 and this IL2CPP build, not merely Android in general.
+3. Define an Android-specific adapter behind an explicit capability interface; leave game-modification capability disabled until the above is proven.
+4. Add automated tests for version gating and unavailable/incompatible states.
+5. Test in an appropriate separate test environment and record actual device results.
+6. Keep README and release notes aligned with evidence; do not claim gameplay effects based on UI controls or CI builds.
 
 ## References
 
