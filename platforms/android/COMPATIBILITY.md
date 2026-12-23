@@ -22,6 +22,18 @@ The user supplied read-only diagnostics from the device and Brevent:
 
 These facts describe the installed package. They do not establish a supported Android mod-loader path.
 
+## On-device standalone UI smoke test (2026-12-23)
+
+The user installed and opened the generated NEXUS Slayer Control Center v2.5.0 debug APK on the reported Moto G05 (Android 15 / API 35 / ARM64). A user-provided screenshot shows the NEXUS interface rendered, including its explicit **PROTÓTIPO / Modo demonstração** label and the status **Jogo: não conectado** / **Integração: não implementada**.
+
+Result:
+- Standalone APK installation and launch: **observed successful**.
+- Local WebView interface rendering: **observed successful**.
+- Crash-free operation beyond the captured screen/session: **not established**.
+- Idle Slayer process connection, game data access, gameplay adapter, and multiplier effects: **not implemented and not tested**.
+
+This is an on-device UI smoke test only. It does not change the game-integration status above.
+
 ## Evidence and compatibility matrix
 
 | Area | Evidence | Status |
