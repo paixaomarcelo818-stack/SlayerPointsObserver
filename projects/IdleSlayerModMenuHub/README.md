@@ -31,9 +31,9 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 - Persistência portátil no Core: `SettingsRepository` + `SettingsXmlCodec` + `FileSettingsStore`; cada adaptador independente pode fornecer um caminho e armazenamento próprios. O Hub continua usando MelonPreferences como armazenamento real.
 - Controles de moedas e Slayer Points de 2x a 200x: interface e armazenamento de valores presentes.
 - Salvar, minimizar, desativar multiplicadores e ativar/desativar registros de diagnóstico: controles presentes.
-- Regras matemáticas, comportamento do Hub, diagnóstico e persistência são cobertos pelo runner compartilhado de 63 testes.
+- Regras matemáticas, comportamento do Hub, diagnóstico, persistência e comparação de releases são cobertos pelo runner compartilhado de 77 testes.
 - Callback `MelonMod.OnGUI()`: usado pelo protótipo para desenhar a interface IMGUI.
-- **Atualização automática do Mod Menu: não implementada.** Esta etapa cria a verificação local de compatibilidade por versão; ainda não consulta releases, baixa arquivos nem instala atualizações.
+- **Instalação automática de atualizações: não implementada.** O menu agora oferece uma verificação manual da última release estável do GitHub. Compara tags de versão, informa se há atualização e permite abrir a página oficial da release; não baixa assets nem substitui arquivos. O repositório ainda não tem release estável publicada.
 - **Multiplicadores que alteram ganhos reais: não implementados.** Os toggles não mudam os ganhos do jogo.
 - Diagnóstico: a preferência `EnableDiagnostics` controla mensagens no log e evita a varredura de métodos na inicialização quando está desativada.
 - Compatibilidade de versão: `GameVersionCompatibilityService` usa um manifesto de versões exatas. A versão-alvo 7.4.4 está como `KnownTargetUnverified`; versões desconhecidas, inválidas ou ausentes mantêm a integração desativada. O contrato `IGameVersionProvider` está pronto para um adaptador real, mas o Hub ainda não tem um provedor ligado às assemblies do jogo, então a versão aparece como não detectada na execução atual.
@@ -43,13 +43,13 @@ Essas regras protegem o núcleo matemático. Não significam que os ganhos do jo
 
 ## Validação automatizada
 
-O runner `tests/Core.Tests/Core.Tests.csproj` contém **71 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, diagnóstico de métodos candidatos, persistência XML/arquivo e contrato do adaptador. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
+O runner `tests/Core.Tests/Core.Tests.csproj` contém **77 casos** no total, cobrindo o Core original, regras numéricas, comportamento do Hub, diagnóstico de métodos candidatos, persistência XML/arquivo, contrato do adaptador e comparação de versões de releases. O projeto de testes referencia `src/Core`, `IdleSlayerModMenuCore` e o Hub compilado com o shim local.
 
 A CI também compila e testa o Hub contra `tests/HubCompileStubs/ApiStubs.cs`. O shim permite verificar as ligações internas, estados dos gerenciadores e comportamento das preferências sem distribuir DLLs privadas. **Ele não é o MelonLoader real e não substitui uma compilação contra as DLLs instaladas.**
 
-Últimas execuções confirmadas após a atualização das actions:
-- **Mod Menu Validation** — [run 50898591362](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591362): builds com `--warnaserror`, 63 testes, compilação do Hub contra o shim (0 avisos, 0 erros), sintaxe Bash/PowerShell e validação estrutural passaram.
-- **Testes do projeto** — [run 50898591411](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591411): build do Core e 63 testes passaram.
+Últimas execuções confirmadas da etapa anterior (71 testes); a validação da verificação de releases (77 testes) está em andamento:
+- **Mod Menu Validation** — [run 50898591362](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591362): etapa anterior passou com builds com `--warnaserror`, compilação do Hub contra o shim e validação estrutural.
+- **Testes do projeto** — [run 50898591411](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/actions/runs/50898591411): etapa anterior passou com 71 testes.
 
 ## Executar os testes localmente
 
