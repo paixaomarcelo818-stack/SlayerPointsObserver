@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", GitHubReleaseChecker.CurrentModMenuVersion, "paixaomarcelo818-stack")]
+[assembly: MelonInfo(typeof(IdleSlayerModMenuHub.ModMenuHub), "IdleSlayerModMenuHub", IdleSlayerModMenuHub.GitHubReleaseChecker.CurrentModMenuVersion, "paixaomarcelo818-stack")]
 [assembly: MelonGame("Pablo Leban", "Idle Slayer")]
 
 namespace IdleSlayerModMenuHub;
