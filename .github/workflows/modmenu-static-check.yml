@@ -89,7 +89,7 @@ jobs:
           required = [
               "ModMenuHub.cs", "ConfigManager.cs", "MultiplierManager.cs",
               "FeatureManager.cs", "MenuUI.cs", "Diagnostics.cs",
-              "GameIntegration.cs", "README.md",
+              "GameIntegration.cs", "GitHubReleaseChecker.cs", "README.md",
           ]
           errors = []
 
