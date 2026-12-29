@@ -1,0 +1,161 @@
+name: Mod Menu Validation
+
+on:
+  push:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - 'projects/IdleSlayerModMenuCore/**'
+      - 'platforms/android/**'
+      - 'tests/Core.Tests/**'
+      - 'tests/HubCompileStubs/**'
+      - 'scripts/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  pull_request:
+    paths:
+      - 'projects/IdleSlayerModMenuHub/**'
+      - 'projects/IdleSlayerModMenuCore/**'
+      - 'platforms/android/**'
+      - 'tests/Core.Tests/**'
+      - 'tests/HubCompileStubs/**'
+      - 'scripts/**'
+      - '.github/workflows/modmenu-static-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build Core, test rules, and compile Hub contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install .NET 6 and 8 SDKs
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            6.0.x
+            8.0.x
+
+      - name: Build platform-independent core
+        run: dotnet build projects/IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj --configuration Release --warnaserror
+
+      - name: Build shared core and Hub behavior tests
+        run: dotnet build tests/Core.Tests/Core.Tests.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
+
+      - name: Run core and Hub behavior tests
+        run: dotnet run --no-build --project tests/Core.Tests/Core.Tests.csproj --configuration Release
+
+      - name: Compile Hub against documented API shim
+        run: dotnet build projects/IdleSlayerModMenuHub/IdleSlayerModMenu.csproj --configuration Release --warnaserror -p:UseHubCompileStubs=true
+
+  static-contract:
+    name: Validate project structure and local build helpers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate shell helper syntax
+        run: |
+          bash -n scripts/build-idle-slayer-modmenu.sh
+          bash -n platforms/android/termux-diagnostics.sh
+
+      - name: Validate PowerShell build helper syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "scripts/build-idle-slayer-modmenu.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          Write-Host "PowerShell syntax passed."
+
+      - name: Validate project XML and required files
+        shell: python
+        run: |
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path("projects/IdleSlayerModMenuHub")
+          project = root / "IdleSlayerModMenu.csproj"
+          required = [
+              "ModMenuHub.cs", "ConfigManager.cs", "MultiplierManager.cs",
+              "FeatureManager.cs", "MenuUI.cs", "Diagnostics.cs",
+              "GameIntegration.cs", "GitHubReleaseChecker.cs", "README.md",
+          ]
+          errors = []
+
+          try:
+              tree = ET.parse(project)
+              if tree.findtext(".//TargetFramework") != "net6.0":
+                  errors.append("Mod project must target net6.0.")
+
+              real_group = next(
+                  (group for group in tree.findall("./ItemGroup")
+                   if group.get("Condition") == "'$(UseHubCompileStubs)' != 'true'"),
+                  None,
+              )
+              refs = set()
+              if real_group is None:
+                  errors.append("Missing conditional real-game reference group.")
+              else:
+                  refs = {
+                      node.attrib.get("Include", "")
+                      for node in real_group.findall("./Reference")
+                  }
+              expected = {"MelonLoader", "0Harmony", "UnityEngine.CoreModule", "UnityEngine.IMGUIModule"}
+              if refs != expected:
+                  errors.append(
+                      "Real Hub references should match the APIs currently used: "
+                      + ", ".join(sorted(expected))
+                  )
+
+              project_refs = {
+                  node.attrib.get("Include", "")
+                  for node in tree.findall(".//ProjectReference")
+              }
+              required_refs = {
+                  "../IdleSlayerModMenuCore/IdleSlayerModMenuCore.csproj",
+                  "../../tests/HubCompileStubs/HubCompileStubs.csproj",
+              }
+              if not required_refs.issubset(project_refs):
+                  errors.append("Missing Core or compile-shim project reference.")
+
+              if tree.findtext(".//IdleSlayerPath") != "$(IDLESLAYER_PATH)":
+                  errors.append("IdleSlayerPath must default to IDLESLAYER_PATH.")
+          except (OSError, ET.ParseError) as exc:
+              errors.append(f"Invalid or missing project XML: {exc}")
+
+          for name in required:
+              if not (root / name).is_file():
+                  errors.append(f"Missing file: {root / name}")
+
+          for path in [
+              "scripts/build-idle-slayer-modmenu.ps1",
+              "scripts/build-idle-slayer-modmenu.sh",
+              "tests/HubCompileStubs/HubCompileStubs.csproj",
+              "tests/HubCompileStubs/ApiStubs.cs",
+              "platforms/android/termux-diagnostics.sh",
+              "platforms/android/README.md",
+          ]:
+              if not pathlib.Path(path).is_file():
+                  errors.append(f"Missing validation/build file: {path}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+
+          print("Static project contract passed.")
+          print("The Hub compile uses local API shims; it is not a substitute for a build against the installed game assemblies.")
