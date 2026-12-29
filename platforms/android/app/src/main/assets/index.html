@@ -17,26 +17,54 @@ main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:13px}.hero{borde
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>Slayer Control Center</small></div><span class="version">v2.5.0</span></div><div class="status">● PROTÓTIPO<br>Modo demonstração</div></header>
+<header><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>Slayer Control Center</small></div><span class="version">v2.5.0</span></div><div class="status">● NEXUS UI<br>Jogo desconectado</div></header>
 <main>
 <section class="hero"><div class="tag">ANDROID ARM64 • INTERFACE EXPERIMENTAL</div><h1>NEXUS MOD MENU</h1><p>Painel visual independente para organizar configurações e acompanhar o estado do projeto Idle Slayer.</p></section>
-<section class="section"><h2>⚡ Multiplicadores de pontos <span class="info">(demonstração)</span></h2><div class="grid"><div class="mult"><b>2x</b><small>visual</small></div><div class="mult"><b>5x</b><small>visual</small></div><div class="mult"><b>10x</b><small>visual</small></div><div class="mult"><b>50x</b><small>visual</small></div><div class="mult"><b>100x</b><small>visual</small></div><div class="mult"><b>200x</b><small>visual</small></div></div><p class="info">Os valores acima são apenas opções de interface. Não alteram ganhos nem dados do jogo.</p></section>
+<section class="section"><h2>⚡ Multiplicador de pontos</h2><div class="grid" id="multipliers"><button class="mult" type="button" data-value="2"><b>2x</b></button><button class="mult" type="button" data-value="5"><b>5x</b></button><button class="mult" type="button" data-value="10"><b>10x</b></button><button class="mult" type="button" data-value="50"><b>50x</b></button><button class="mult" type="button" data-value="100"><b>100x</b></button><button class="mult" type="button" data-value="200"><b>200x</b></button></div><p class="info" id="multiplier-state" aria-live="polite">Preferência local: 2x. A aplicação ao jogo ficará indisponível até existir integração Android compatível e testada.</p></section>
 <div class="columns">
-<section class="section"><h2>◈ Recursos <span class="info">(simulados)</span></h2>
-<label class="toggle-row"><span>Ouro</span><input class="switch demo" type="checkbox" aria-label="Ouro simulado"></label><label class="toggle-row"><span>Almas</span><input class="switch demo" type="checkbox" aria-label="Almas simulado"></label><label class="toggle-row"><span>Pontos</span><input class="switch demo" type="checkbox" aria-label="Pontos simulado"></label><label class="toggle-row"><span>Pedras de tempo</span><input class="switch demo" type="checkbox" aria-label="Pedras de tempo simulado"></label>
+<section class="section"><h2>◈ Recursos</h2><p class="info">Aguardando integração com o jogo. Nenhum recurso será alterado enquanto a conexão não estiver validada.</p>
+<label class="toggle-row"><span>Ouro</span><input class="switch" type="checkbox" disabled aria-label="Ouro indisponível"></label><label class="toggle-row"><span>Almas</span><input class="switch" type="checkbox" disabled aria-label="Almas indisponível"></label><label class="toggle-row"><span>Pontos</span><input class="switch" type="checkbox" disabled aria-label="Pontos indisponível"></label><label class="toggle-row"><span>Pedras de tempo</span><input class="switch" type="checkbox" disabled aria-label="Pedras de tempo indisponível"></label>
 </section>
-<section class="section"><h2>⌁ Automação <span class="info">(simulada)</span></h2>
-<label class="toggle-row"><span>Farm automático</span><input class="switch demo" type="checkbox" aria-label="Farm automático simulado"></label><label class="toggle-row"><span>Coletar recompensas</span><input class="switch demo" type="checkbox" aria-label="Coletar recompensas simulado"></label><label class="toggle-row"><span>Missões</span><input class="switch demo" type="checkbox" aria-label="Missões simulado"></label><label class="toggle-row"><span>Prestígio</span><input class="switch demo" type="checkbox" aria-label="Prestígio simulado"></label>
+<section class="section"><h2>⌁ Automação</h2><p class="info">Controles bloqueados até existir uma integração suportada e validada para esta versão do jogo.</p>
+<label class="toggle-row"><span>Farm automático</span><input class="switch" type="checkbox" disabled aria-label="Farm automático indisponível"></label><label class="toggle-row"><span>Coletar recompensas</span><input class="switch" type="checkbox" disabled aria-label="Coletar recompensas indisponível"></label><label class="toggle-row"><span>Missões</span><input class="switch" type="checkbox" disabled aria-label="Missões indisponível"></label><label class="toggle-row"><span>Prestígio</span><input class="switch" type="checkbox" disabled aria-label="Prestígio indisponível"></label>
 </section></div>
 <div class="cards">
-<section class="section"><h2>⌁ Monitoramento</h2><p class="good">● Interface carregada</p><p class="info">Jogo: não conectado<br>Integração: não implementada<br>Plataforma: Android ARM64</p></section>
-<section class="section"><h2>♧ Alertas</h2><p class="alert">Nenhum alerta do jogo disponível.</p><p class="info">Este protótipo não monitora processos nem lê dados do Idle Slayer.</p></section>
+<section class="section"><h2>⌁ Monitoramento</h2><p class="alert">● Aguardando conexão</p><p class="info">Jogo: desconectado<br>Integração: ainda não disponível<br>Versão-alvo: Idle Slayer 7.4.5<br>Plataforma: Android ARM64</p></section>
+<section class="section"><h2>♧ Alertas</h2><p class="alert">Monitoramento indisponível</p><p class="info">Nenhum dado do jogo está sendo recebido. Os alertas serão habilitados somente após uma conexão real e validada.</p></section>
 <section class="section"><h2>⟳ Atualizações</h2><p class="good">NEXUS UI v2.5.0</p><button class="btn" id="check">Verificar versão do protótipo</button><p class="info" id="result">Verificação local, sem downloads.</p></section>
 </div>
-<section class="section"><h2>Permissões e segurança</h2><p class="info">Nenhuma permissão especial é solicitada. Não há sobreposição sobre outros apps, acesso a saves, leitura de memória, conexão com servidores do jogo ou alteração de arquivos.</p><p class="good">✓ Execução local • ✓ Controles demonstrativos • ✓ Sem alterações no jogo</p></section>
-</main><footer>NEXUS • Protótipo de interface independente • Não é um mod funcional do Idle Slayer.</footer>
+<section class="section"><h2>Versão instalada do Idle Slayer</h2><p id="game-version" class="info" aria-live="polite">Consultando informações do pacote instalado…</p><p id="game-version-note" class="info">Leitura local e somente de metadados. A detecção da versão não confirma compatibilidade nem habilita controles de gameplay.</p></section>
+<section class="section"><h2>Permissões e segurança</h2><p class="info">Nenhuma permissão especial é solicitada. Não há sobreposição sobre outros apps, acesso a saves, leitura de memória, conexão com servidores do jogo ou alteração de arquivos.</p><p class="good">✓ Preferências locais • ✓ Sem alteração de dados do jogo • ✓ Recursos e automação bloqueados até validação</p></section>
+</main><footer>NEXUS • Painel Android experimental • Integração com Idle Slayer 7.4.5 ainda não validada.</footer>
 <script>
-document.querySelectorAll(".demo").forEach(el=>el.addEventListener("change",()=>{el.closest("label").querySelector("span").textContent=el.closest("label").querySelector("span").textContent.replace(/ ✓$/,"")+(el.checked?" ✓":"")}));
+const multiplierButtons=[...document.querySelectorAll("#multipliers [data-value]")];
+let selectedMultiplier="2";
+try{selectedMultiplier=localStorage.getItem("nexus.multiplier")||"2"}catch(e){}
+function renderMultiplier(){multiplierButtons.forEach(button=>{const active=button.dataset.value===selectedMultiplier;button.setAttribute("aria-pressed",String(active));button.style.borderColor=active?"#16e6ff":"#3a65a0";button.style.boxShadow=active?"0 0 14px #16e6ff55":"none"});document.getElementById("multiplier-state").textContent="Preferência local: "+selectedMultiplier+"x. A aplicação ao jogo ficará indisponível até existir integração Android compatível e testada."}
+multiplierButtons.forEach(button=>button.addEventListener("click",()=>{selectedMultiplier=button.dataset.value;try{localStorage.setItem("nexus.multiplier",selectedMultiplier)}catch(e){}renderMultiplier()}));
+renderMultiplier();
+function detectInstalledGame(){
+  const output=document.getElementById("game-version");
+  const note=document.getElementById("game-version-note");
+  try{
+    if(!window.NexusBridge||typeof window.NexusBridge.getInstalledGameInfo!=="function"){
+      output.textContent="Detecção nativa indisponível nesta execução.";
+      return;
+    }
+    const info=JSON.parse(window.NexusBridge.getInstalledGameInfo());
+    if(!info.installed){
+      output.textContent="Idle Slayer não foi encontrado neste dispositivo.";
+      return;
+    }
+    output.textContent="Instalado: versão "+info.versionName+" (versionCode "+info.versionCode+").";
+    note.textContent=info.status==="ALVO_CONHECIDO_NAO_VALIDADO"
+      ?"Versão-alvo 7.4.5 identificada. Compatibilidade e integração com o jogo continuam não validadas."
+      :"Versão diferente ou ainda não catalogada. Nenhuma integração será ativada automaticamente.";
+  }catch(error){
+    output.textContent="Não foi possível consultar a versão instalada.";
+  }
+}
+detectInstalledGame();
 document.getElementById("check").addEventListener("click",()=>{document.getElementById("result").textContent="Você está usando a versão local v2.5.0. Nenhuma atualização foi baixada.";});
 </script>
 </body></html>
