@@ -809,9 +809,9 @@ namespace SlayerPoints.Tests
                 Assert(!result.CanModifyGame, "Versão ausente não pode habilitar integração.");
             });
 
-            Test("Versão-alvo 7.4.4 é conhecida, mas não verificada", () =>
+            Test("Versão-alvo 7.4.5 é conhecida, mas não verificada", () =>
             {
-                var result = new GameVersionCompatibilityService().Evaluate("7.4.4");
+                var result = new GameVersionCompatibilityService().Evaluate("7.4.5");
                 Assert(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
                     "A versão-alvo deve continuar pendente de validação real.");
                 Assert(!result.CanModifyGame,
@@ -822,9 +822,9 @@ namespace SlayerPoints.Tests
 
             Test("Versão com prefixo v e quarto componente é normalizada", () =>
             {
-                var result = new GameVersionCompatibilityService().Evaluate("v7.4.4.0");
-                Assert(result.NormalizedVersion == "7.4.4",
-                    "A versão equivalente deveria ser normalizada para 7.4.4.");
+                var result = new GameVersionCompatibilityService().Evaluate("v7.4.5.0");
+                Assert(result.NormalizedVersion == "7.4.5",
+                    "A versão equivalente deveria ser normalizada para 7.4.5.");
                 Assert(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
                     "A normalização não deve elevar o estado de compatibilidade.");
             });
@@ -840,7 +840,7 @@ namespace SlayerPoints.Tests
 
             Test("Identificador inválido não é tratado como versão compatível", () =>
             {
-                var result = new GameVersionCompatibilityService().Evaluate("7.4.4-preview");
+                var result = new GameVersionCompatibilityService().Evaluate("7.4.5-preview");
                 Assert(result.Status == GameVersionCompatibilityStatus.InvalidVersion,
                     "Identificador malformado deveria ser rejeitado.");
                 Assert(!result.CanModifyGame,
@@ -863,7 +863,7 @@ namespace SlayerPoints.Tests
             Test("CanModifyGame exige integração e versão verificadas", () =>
             {
                 var targetOnly = new PlatformCapabilities(
-                    PlatformTarget.WindowsX64, "Windows", "x64", "7.4.4",
+                    PlatformTarget.WindowsX64, "Windows", "x64", "7.4.5",
                     GameIntegrationStatus.Verified,
                     GameVersionCompatibilityStatus.KnownTargetUnverified);
                 var bothVerified = new PlatformCapabilities(
@@ -877,15 +877,15 @@ namespace SlayerPoints.Tests
                     "Os dois estados verificados deveriam satisfazer o contrato.");
             });
 
-            Test("ConfigManager consulta provedor e mantém 7.4.4 em estado não verificado", () =>
+            Test("ConfigManager consulta provedor e mantém 7.4.5 em estado não verificado", () =>
             {
                 var config = new ConfigManager(
                     "VersionProviderTests",
-                    new FixedGameVersionProvider("7.4.4"));
+                    new FixedGameVersionProvider("7.4.5"));
                 var capabilities = config.GetCapabilities();
                 var compatibility = config.GetGameVersionCompatibility();
 
-                Assert(capabilities.GameVersion == "7.4.4",
+                Assert(capabilities.GameVersion == "7.4.5",
                     "A versão fornecida deveria aparecer nas capacidades.");
                 Assert(capabilities.CompatibilityStatus == GameVersionCompatibilityStatus.KnownTargetUnverified,
                     "O Hub não deve presumir que a versão-alvo está validada.");
