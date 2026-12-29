@@ -14,6 +14,18 @@ The Termux diagnostic supplied for the development device reports:
 
 These values describe the device environment only. They do not identify the game's Unity backend, package layout, or native loading capability.
 
+## Game version target
+
+- Target release: **Idle Slayer 7.4.5**
+- Reported Android versionCode: **896** (independent app-version tracker; confirm against the installed package before relying on it)
+- Release date reported by the tracker: **2026-12-26**
+- Google Play release notes list a Skylight Spirits quest adjustment, updated translations, and a Slayer Points/Jewels of Soul counting fix.
+- The repository marks 7.4.5 as **KnownTargetUnverified**. This identifies the version being investigated; it is not a compatibility approval.
+
+References:
+- Google Play listing: https://play.google.com/store/apps/details?id=com.pabloleban.IdleSlayer
+- Version history tracker: https://appdashboard.app/app/com.pabloleban.IdleSlayer
+
 ## Loader/platform evidence
 
 The official LavaGang MelonLoader repository currently labels Android ARM64 as **Work in Progress (WIP)** in its platform compatibility table. It does not list Android ARM64 as a supported/compatible target.
@@ -29,7 +41,8 @@ The desktop Hub depends on MelonLoader and Unity IMGUI. A desktop DLL cannot be 
 | Device CPU ABI | `arm64-v8a` confirmed by user diagnostic | Confirmed |
 | Android API | API 35 / Android 15 confirmed | Confirmed |
 | Official MelonLoader Android ARM64 | Upstream labels Android ARM64 WIP | Blocked |
-| Idle Slayer 7.4.4 Android backend | Not established by this diagnostic | Unknown |
+| Idle Slayer 7.4.5 Android package versionCode | 896 reported by an independent tracker; local package not rechecked in this update | Provisional |
+| Idle Slayer 7.4.5 Android backend | Not established by this diagnostic | Unknown |
 | Supported Android game-loader path | No verified path for this exact game/build | Unknown |
 | Native Android UI shell | Can be developed independently of game integration | Feasible as a separate app |
 | Runtime game integration | No Android adapter or verified hook exists in this repository | Not implemented |
@@ -47,6 +60,7 @@ The next safe engineering milestone is a standalone Android shell/prototype that
 
 ## Verification gates before any game integration
 
+- Confirm the installed package versionName and versionCode from the device; do not rely solely on a third-party tracker.
 - Establish the installed game's backend and exact build using information the user can safely provide, without collecting account credentials or save files.
 - Confirm a loader's documented Android ARM64 support and licensing.
 - Confirm compatibility with the exact Idle Slayer build and Unity backend.
@@ -60,4 +74,4 @@ The next safe engineering milestone is a standalone Android shell/prototype that
 - MelonLoader platform compatibility page: https://thunderstore.io/c/vellum/p/LavaGang/MelonLoader/
 - Idle Slayer modding documentation (desktop-oriented): https://idleslayermoddinghub.co.uk/creating-mods
 
-Last assessed: 2026-12-23.
+Last assessed: 2026-12-29.
