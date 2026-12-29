@@ -90,7 +90,11 @@ public sealed class GameVersionCompatibilityResult
 /// </summary>
 public sealed class GameVersionCompatibilityService
 {
-    public const string DeclaredTargetVersion = "7.4.4";
+    public const string DeclaredTargetVersion = "7.4.5";
+
+    // Android versionCode reported for this release by an independent app-version tracker.
+    // This is metadata only; runtime detection still requires a platform-specific provider.
+    public const int DeclaredTargetVersionCode = 896;
 
     private readonly Dictionary<string, GameVersionCompatibilityStatus> _manifest;
 
