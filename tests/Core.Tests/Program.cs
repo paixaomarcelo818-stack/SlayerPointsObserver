@@ -831,7 +831,7 @@ namespace SlayerPoints.Tests
 
             Test("Nova versão não é aprovada automaticamente", () =>
             {
-                var result = new GameVersionCompatibilityService().Evaluate("7.4.5");
+                var result = new GameVersionCompatibilityService().Evaluate("7.5.0");
                 Assert(result.Status == GameVersionCompatibilityStatus.UnrecognizedVersion,
                     "Versão fora do manifesto deveria exigir validação.");
                 Assert(!result.CanModifyGame,
