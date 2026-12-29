@@ -33,6 +33,7 @@ main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:13px}.hero{borde
 <section class="section"><h2>♧ Alertas</h2><p class="alert">Monitoramento indisponível</p><p class="info">Nenhum dado do jogo está sendo recebido. Os alertas serão habilitados somente após uma conexão real e validada.</p></section>
 <section class="section"><h2>⟳ Atualizações</h2><p class="good">NEXUS UI v2.5.0</p><button class="btn" id="check">Verificar versão do protótipo</button><p class="info" id="result">Verificação local, sem downloads.</p></section>
 </div>
+<section class="section"><h2>Versão instalada do Idle Slayer</h2><p id="game-version" class="info" aria-live="polite">Consultando informações do pacote instalado…</p><p id="game-version-note" class="info">Leitura local e somente de metadados. A detecção da versão não confirma compatibilidade nem habilita controles de gameplay.</p></section>
 <section class="section"><h2>Permissões e segurança</h2><p class="info">Nenhuma permissão especial é solicitada. Não há sobreposição sobre outros apps, acesso a saves, leitura de memória, conexão com servidores do jogo ou alteração de arquivos.</p><p class="good">✓ Preferências locais • ✓ Sem alteração de dados do jogo • ✓ Recursos e automação bloqueados até validação</p></section>
 </main><footer>NEXUS • Painel Android experimental • Integração com Idle Slayer 7.4.5 ainda não validada.</footer>
 <script>
@@ -42,6 +43,28 @@ try{selectedMultiplier=localStorage.getItem("nexus.multiplier")||"2"}catch(e){}
 function renderMultiplier(){multiplierButtons.forEach(button=>{const active=button.dataset.value===selectedMultiplier;button.setAttribute("aria-pressed",String(active));button.style.borderColor=active?"#16e6ff":"#3a65a0";button.style.boxShadow=active?"0 0 14px #16e6ff55":"none"});document.getElementById("multiplier-state").textContent="Preferência local: "+selectedMultiplier+"x. A aplicação ao jogo ficará indisponível até existir integração Android compatível e testada."}
 multiplierButtons.forEach(button=>button.addEventListener("click",()=>{selectedMultiplier=button.dataset.value;try{localStorage.setItem("nexus.multiplier",selectedMultiplier)}catch(e){}renderMultiplier()}));
 renderMultiplier();
+function detectInstalledGame(){
+  const output=document.getElementById("game-version");
+  const note=document.getElementById("game-version-note");
+  try{
+    if(!window.NexusBridge||typeof window.NexusBridge.getInstalledGameInfo!=="function"){
+      output.textContent="Detecção nativa indisponível nesta execução.";
+      return;
+    }
+    const info=JSON.parse(window.NexusBridge.getInstalledGameInfo());
+    if(!info.installed){
+      output.textContent="Idle Slayer não foi encontrado neste dispositivo.";
+      return;
+    }
+    output.textContent="Instalado: versão "+info.versionName+" (versionCode "+info.versionCode+").";
+    note.textContent=info.status==="ALVO_CONHECIDO_NAO_VALIDADO"
+      ?"Versão-alvo 7.4.5 identificada. Compatibilidade e integração com o jogo continuam não validadas."
+      :"Versão diferente ou ainda não catalogada. Nenhuma integração será ativada automaticamente.";
+  }catch(error){
+    output.textContent="Não foi possível consultar a versão instalada.";
+  }
+}
+detectInstalledGame();
 document.getElementById("check").addEventListener("click",()=>{document.getElementById("result").textContent="Você está usando a versão local v2.5.0. Nenhuma atualização foi baixada.";});
 </script>
 </body></html>
