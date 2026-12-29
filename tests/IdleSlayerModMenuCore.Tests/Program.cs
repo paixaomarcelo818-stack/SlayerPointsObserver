@@ -22,6 +22,20 @@ var tests = new (string Name, Action Run)[]
     ("apply rejects infinite base", () => Equal(0f, MultiplierRange.Apply(float.PositiveInfinity, 15f))),
     ("apply rejects negative base", () => Equal(0f, MultiplierRange.Apply(-10f, 15f))),
     ("apply saturates overflow", () => Equal(float.MaxValue, MultiplierRange.Apply(float.MaxValue, 200f))),
+    ("declared game target is 7.4.5", () => StringEqual("7.4.5", GameVersionCompatibilityService.DeclaredTargetVersion)),
+    ("declared Android version code is 896", () => True(GameVersionCompatibilityService.DeclaredTargetVersionCode == 896)),
+    ("7.4.5 target remains unverified", () =>
+    {
+        var result = new GameVersionCompatibilityService().Evaluate("7.4.5");
+        True(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified);
+        False(result.CanModifyGame);
+    }),
+    ("previous 7.4.4 is no longer the declared target", () =>
+    {
+        var result = new GameVersionCompatibilityService().Evaluate("7.4.4");
+        True(result.Status == GameVersionCompatibilityStatus.UnrecognizedVersion);
+        False(result.CanModifyGame);
+    }),
 };
 
 var failed = 0;
@@ -49,6 +63,12 @@ static void Equal(float expected, float actual)
 
     if (float.IsNaN(expected) || float.IsNaN(actual) ||
         Math.Abs((double)expected - actual) > 0.0001d)
+        throw new InvalidOperationException($"Expected {expected}, got {actual}.");
+}
+
+static void StringEqual(string expected, string actual)
+{
+    if (!string.Equals(expected, actual, StringComparison.Ordinal))
         throw new InvalidOperationException($"Expected {expected}, got {actual}.");
 }
 
