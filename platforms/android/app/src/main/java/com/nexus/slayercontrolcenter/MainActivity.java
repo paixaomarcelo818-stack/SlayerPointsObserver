@@ -79,6 +79,8 @@ public final class MainActivity extends Activity {
         // Only the bundled, trusted asset is loaded; external navigation is blocked below.
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.addJavascriptInterface(new GameInfoBridge(), "NexusBridge");
         webView.setWebViewClient(new WebViewClient() {
