@@ -1,6 +1,6 @@
 # SlayerPointsObserver
 
-**Versão-alvo informada para a integração experimental:** Idle Slayer **7.4.4**. Ainda é necessário confirmar as assemblies dessa instalação antes de implementar ou declarar compatibilidade com APIs de gameplay.
+**Versão-alvo informada para a integração experimental:** Idle Slayer **7.4.5** (Android versionCode **896**, identificador provisório a confirmar no pacote instalado). A versão 7.4.5 está no manifesto como **alvo não verificado**; ainda é necessário confirmar as assemblies dessa instalação antes de implementar ou declarar compatibilidade com APIs de gameplay.
 
 Projeto experimental de diagnóstico e observação para Idle Slayer. O repositório mantém o núcleo de diagnóstico separado do protótipo experimental de menu.
 
@@ -23,7 +23,7 @@ Projeto experimental de diagnóstico e observação para Idle Slayer. O reposit�
 - Multiplicadores de 2x a 200x: regras matemáticas, preferências e validação implementadas, mas **não alteram os ganhos reais do jogo**.
 - Verificação de atualizações: botão manual consulta a última release estável do GitHub, compara versões e oferece abrir a página da release. Não baixa nem instala arquivos; ainda não existe release estável publicada.
 - Diagnóstico: preferência de log implementada e testada; a varredura reflexiva inicial é ignorada quando a opção está desativada. Os candidatos agora são reportados com DLL de origem, versão, assinatura, parâmetros, retorno e tipo estático/instância.
-- Compatibilidade por versão: serviço local com manifesto explícito, exibido na UI e no log. Idle Slayer 7.4.4 consta somente como alvo não verificado; a execução real ainda não possui um provedor de versão conectado às assemblies do jogo.
+- Compatibilidade por versão: serviço local com manifesto explícito. Idle Slayer **7.4.5** consta somente como **alvo não verificado**; o versionCode 896 é uma referência provisória de tracker externo. A execução real ainda não possui um provedor de versão conectado às assemblies do jogo.
 - Android: compatibilidade não confirmada; a matriz oficial do MelonLoader marca ARM64 como WIP e x86/x64 como não compatíveis. https://github.com/LavaGang/MelonLoader/.
 
 **Importante:** a compilação com shim detecta erros de C# e inconsistências com a superfície mínima de API modelada. Ela não certifica as APIs binárias reais do MelonLoader nem a execução no jogo. A nova CI valida o verificador de releases e a UI com shim.
@@ -71,6 +71,7 @@ Não adicione DLLs proprietárias do jogo ao repositório. O loader deve ter sid
 
 - [README do protótipo Hub](projects/IdleSlayerModMenuHub/README.md)
 - [Auditoria de integração](projects/IdleSlayerModMenuHub/INTEGRATION-AUDIT.md)
+- [Avaliação de compatibilidade Android](platforms/android/COMPATIBILITY.md)
 - [Pull request #7 — arquitetura multiplataforma e persistência](https://github.com/paixaomarcelo818-stack/SlayerPointsObserver/pull/7)
 
 O protótipo não deve ser considerado pronto para uso no jogo até passar por compilação integrada e testes no ambiente-alvo. Nenhum patch de ganho presumido nem alteração de save está ativo.
