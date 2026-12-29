@@ -823,15 +823,15 @@ namespace SlayerPoints.Tests
             Test("Versão com prefixo v e quarto componente é normalizada", () =>
             {
                 var result = new GameVersionCompatibilityService().Evaluate("v7.4.5.0");
-                Assert(result.NormalizedVersion == "7.4.4",
-                    "A versão equivalente deveria ser normalizada para 7.4.4.");
+                Assert(result.NormalizedVersion == "7.4.5",
+                    "A versão equivalente deveria ser normalizada para 7.4.5.");
                 Assert(result.Status == GameVersionCompatibilityStatus.KnownTargetUnverified,
                     "A normalização não deve elevar o estado de compatibilidade.");
             });
 
             Test("Nova versão não é aprovada automaticamente", () =>
             {
-                var result = new GameVersionCompatibilityService().Evaluate("7.4.5");
+                var result = new GameVersionCompatibilityService().Evaluate("7.5.0");
                 Assert(result.Status == GameVersionCompatibilityStatus.UnrecognizedVersion,
                     "Versão fora do manifesto deveria exigir validação.");
                 Assert(!result.CanModifyGame,
