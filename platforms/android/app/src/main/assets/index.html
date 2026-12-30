@@ -17,48 +17,32 @@ main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:13px}.hero{borde
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>Slayer Control Center</small></div><span class="version">v2.5.1</span></div><div class="status">● COMPANION<br>Integração indisponível</div></header>
+<header><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>Slayer Control Center</small></div><span class="version">v2.6.0</span></div><div class="status">● COMPANION<br>Integração indisponível</div></header>
 <main>
 <section class="hero"><div class="tag">ANDROID ARM64 • INTERFACE EXPERIMENTAL</div><h1>NEXUS MOD MENU</h1><p>Painel visual independente para organizar configurações e acompanhar o estado do projeto Idle Slayer.</p></section>
 <section class="section"><h2>⚡ Multiplicador de pontos</h2><div class="grid" id="multipliers"><button class="mult" type="button" data-value="2"><b>2x</b></button><button class="mult" type="button" data-value="5"><b>5x</b></button><button class="mult" type="button" data-value="10"><b>10x</b></button><button class="mult" type="button" data-value="50"><b>50x</b></button><button class="mult" type="button" data-value="100"><b>100x</b></button><button class="mult" type="button" data-value="200"><b>200x</b></button></div><p class="info" id="multiplier-state" aria-live="polite">Preferência local: 2x. A aplicação ao jogo ficará indisponível até existir integração Android compatível e testada.</p></section>
-<section class="section"><h2>Controles do jogo</h2><p class="info">Indisponíveis nesta versão. O aplicativo ainda não possui um método Android compatível e validado para alterar ouro, almas, pontos, pedras do tempo ou executar automações no Idle Slayer.</p><p class="good">Preferências locais e leitura de versão do pacote continuam disponíveis.</p></section>
+<section class="section"><h2>Controles do jogo</h2><p class="alert">BLOQUEADOS — integração não validada</p><p class="info">O NEXUS não altera ouro, almas, pontos ou pedras do tempo e não executa automações no Idle Slayer. Nenhum controle de gameplay será ativado sem um método Android suportado e testes no jogo.</p><p class="good">Disponíveis: preferências locais, histórico do painel, detecção do pacote e consulta de versão do NEXUS.</p></section>
 <div class="cards">
 <section class="section"><h2>⌁ Monitoramento</h2><p class="alert">● Aguardando conexão</p><p class="info">Jogo: desconectado<br>Integração: ainda não disponível<br>Versão-alvo: Idle Slayer 7.4.5<br>Plataforma: Android ARM64</p></section>
 <section class="section"><h2>♧ Alertas</h2><p class="alert">Monitoramento indisponível</p><p class="info">Nenhum dado do jogo está sendo recebido. Os alertas serão habilitados somente após uma conexão real e validada.</p></section>
-<section class="section"><h2>⟳ Atualizações</h2><p class="good">NEXUS UI v2.5.1</p><button class="btn" id="check">Verificar versão do protótipo</button><p class="info" id="result">Verificação local, sem downloads.</p></section>
+<section class="section"><h2>⟳ Atualizações</h2><p class="good">NEXUS UI v2.6.0</p><button class="btn" id="check">Consultar versão mais recente no GitHub</button><button class="btn" id="release" style="margin-top:8px">Abrir página de versões</button><p class="info" id="result" aria-live="polite">Ainda não foi feita uma consulta online.</p></section>
 </div>
-<section class="section"><h2>Versão instalada do Idle Slayer</h2><p id="game-version" class="info" aria-live="polite">Consultando informações do pacote instalado…</p><p id="game-version-note" class="info">Leitura local e somente de metadados. A detecção da versão não confirma compatibilidade nem habilita controles de gameplay.</p></section>
+<section class="section"><h2>Versão instalada do Idle Slayer</h2><p id="game-version" class="info" aria-live="polite">Consultando informações do pacote instalado…</p><button class="btn" id="refresh-game">Atualizar leitura da versão do jogo</button><p id="game-version-note" class="info">Leitura local e somente de metadados. A detecção da versão não confirma compatibilidade nem habilita controles de gameplay.</p></section><section class="section"><h2>Histórico e painel</h2><p class="info">Registros locais das preferências escolhidas neste NEXUS. Não são dados nem estatísticas do Idle Slayer.</p><p id="history-summary" class="good">Carregando histórico local…</p><ul id="history-list" class="info"></ul><button class="btn" id="clear-history">Limpar histórico local</button></section>
 <section class="section"><h2>Permissões e segurança</h2><p class="info">Nenhuma permissão especial é solicitada. Não há sobreposição sobre outros apps, acesso a saves, leitura de memória, conexão com servidores do jogo ou alteração de arquivos.</p><p class="good">✓ Preferências locais • ✓ Sem alteração de dados do jogo • ✓ Recursos e automação bloqueados até validação</p></section>
 </main><footer>NEXUS • Painel Android experimental • Integração com Idle Slayer 7.4.5 ainda não validada.</footer>
 <script>
 const multiplierButtons=[...document.querySelectorAll("#multipliers [data-value]")];
-let selectedMultiplier="2";
-try{selectedMultiplier=localStorage.getItem("nexus.multiplier")||"2"}catch(e){}
-function renderMultiplier(){multiplierButtons.forEach(button=>{const active=button.dataset.value===selectedMultiplier;button.setAttribute("aria-pressed",String(active));button.style.borderColor=active?"#16e6ff":"#3a65a0";button.style.boxShadow=active?"0 0 14px #16e6ff55":"none"});document.getElementById("multiplier-state").textContent="Preferência local: "+selectedMultiplier+"x. A aplicação ao jogo ficará indisponível até existir integração Android compatível e testada."}
-multiplierButtons.forEach(button=>button.addEventListener("click",()=>{selectedMultiplier=button.dataset.value;try{localStorage.setItem("nexus.multiplier",selectedMultiplier)}catch(e){}renderMultiplier()}));
-renderMultiplier();
-function detectInstalledGame(){
-  const output=document.getElementById("game-version");
-  const note=document.getElementById("game-version-note");
-  try{
-    if(!window.NexusBridge||typeof window.NexusBridge.getInstalledGameInfo!=="function"){
-      output.textContent="Detecção nativa indisponível nesta execução.";
-      return;
-    }
-    const info=JSON.parse(window.NexusBridge.getInstalledGameInfo());
-    if(!info.installed){
-      output.textContent="Idle Slayer não foi encontrado neste dispositivo.";
-      return;
-    }
-    output.textContent="Instalado: versão "+info.versionName+" (versionCode "+info.versionCode+").";
-    note.textContent=info.status==="ALVO_CONHECIDO_NAO_VALIDADO"
-      ?"Versão-alvo 7.4.5 identificada. Compatibilidade e integração com o jogo continuam não validadas."
-      :"Versão diferente ou ainda não catalogada. Nenhuma integração será ativada automaticamente.";
-  }catch(error){
-    output.textContent="Não foi possível consultar a versão instalada.";
-  }
-}
-detectInstalledGame();
-document.getElementById("check").addEventListener("click",()=>{document.getElementById("result").textContent="Você está usando a versão local v2.5.1. Nenhuma atualização foi baixada.";});
+let selectedMultiplier="2",history=[];
+try{selectedMultiplier=localStorage.getItem("nexus.multiplier")||"2";history=JSON.parse(localStorage.getItem("nexus.multiplierHistory")||"[]");if(!Array.isArray(history))history=[]}catch(e){history=[]}
+function saveHistory(){try{localStorage.setItem("nexus.multiplierHistory",JSON.stringify(history.slice(0,40)))}catch(e){}}
+function renderHistory(){const summary=document.getElementById("history-summary"),list=document.getElementById("history-list");summary.textContent=history.length+" alteração(ões) de preferência registradas neste dispositivo.";list.replaceChildren();history.slice(0,8).forEach(item=>{const li=document.createElement("li");li.textContent=item.value+"x — "+new Date(item.time).toLocaleString("pt-BR");list.appendChild(li)});if(!history.length){const li=document.createElement("li");li.textContent="Nenhuma alteração registrada ainda.";list.appendChild(li)}}
+function renderMultiplier(){multiplierButtons.forEach(button=>{const active=button.dataset.value===selectedMultiplier;button.setAttribute("aria-pressed",String(active));button.style.borderColor=active?"#16e6ff":"#3a65a0";button.style.boxShadow=active?"0 0 14px #16e6ff55":"none"});document.getElementById("multiplier-state").textContent="Preferência local salva: "+selectedMultiplier+"x. Isso não multiplica pontos dentro do Idle Slayer.";renderHistory()}
+multiplierButtons.forEach(button=>button.addEventListener("click",()=>{selectedMultiplier=button.dataset.value;try{localStorage.setItem("nexus.multiplier",selectedMultiplier)}catch(e){}history.unshift({value:selectedMultiplier,time:Date.now()});history=history.slice(0,40);saveHistory();renderMultiplier()}));
+document.getElementById("clear-history").addEventListener("click",()=>{history=[];saveHistory();renderHistory()});renderMultiplier();
+function detectInstalledGame(){const output=document.getElementById("game-version"),note=document.getElementById("game-version-note");try{if(!window.NexusBridge||typeof window.NexusBridge.getInstalledGameInfo!=="function"){output.textContent="Detecção nativa indisponível nesta execução.";return}const info=JSON.parse(window.NexusBridge.getInstalledGameInfo());if(!info.installed){output.textContent="Idle Slayer não foi encontrado neste dispositivo.";note.textContent="Confira se o pacote oficial está instalado.";return}output.textContent="Instalado: versão "+info.versionName+" (versionCode "+info.versionCode+").";note.textContent=info.status==="ALVO_CONHECIDO_NAO_VALIDADO"?"Versão-alvo 7.4.5 identificada. Compatibilidade e integração com o jogo continuam não validadas.":"Versão diferente ou ainda não catalogada. Nenhuma integração será ativada automaticamente."}catch(error){output.textContent="Não foi possível consultar a versão instalada."}}
+detectInstalledGame();document.getElementById("refresh-game").addEventListener("click",detectInstalledGame);
+window.onNexusUpdateResult=function(payload){const result=document.getElementById("result");try{const data=JSON.parse(payload);if(data.status==="UPDATE_AVAILABLE")result.textContent="Nova versão publicada: "+data.tag+". Abra a página de versões para consultar o download.";else if(data.status==="CURRENT")result.textContent="Esta instalação corresponde à versão mais recente publicada: "+data.tag+".";else if(data.status==="NO_RELEASE")result.textContent="O GitHub ainda não possui uma versão Release publicada para o NEXUS. Os artefatos de CI não são atualizações automáticas.";else result.textContent="Não foi possível verificar agora: "+(data.message||"erro de conexão")}catch(e){result.textContent="Resposta de atualização inválida."}};
+document.getElementById("check").addEventListener("click",()=>{const result=document.getElementById("result");if(!window.NexusBridge||typeof window.NexusBridge.checkForUpdates!=="function"){result.textContent="Consulta online indisponível nesta execução.";return}result.textContent="Consultando a versão publicada no GitHub…";window.NexusBridge.checkForUpdates()});
+document.getElementById("release").addEventListener("click",()=>{if(window.NexusBridge&&typeof window.NexusBridge.openLatestRelease==="function")window.NexusBridge.openLatestRelease()});
 </script>
 </body></html>
